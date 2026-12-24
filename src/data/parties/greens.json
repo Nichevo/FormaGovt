@@ -134,7 +134,9 @@
       "stance": -2,
       "weight": 5,
       "isBottomLine": true,
-      "orPolicyIds": ["grn-inheritance-tax"],
+      "orPolicyIds": [
+        "grn-inheritance-tax"
+      ],
       "flex": "firm",
       "compromise": {
         "title": "Wealth tax at 1.5% over $20 million",
@@ -142,14 +144,19 @@
         "fiscalShare": 0.4
       },
       "voterSalience": 0.9,
-      "fiscalImpactNZDm": 3760,
+      "fiscalImpactNZDm": 3883,
       "fiscalType": "revenue",
-      "fiscalStart": "2027/28",
       "fiscalBasis": "party",
-      "fiscalNote": "Green Party costing for 2027/28, rising to $4.14bn by 2030/31.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/greens-fiscal-plan-30-billion-health-wealth-tax-new-zealand-election-2026/",
-      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/",
-      "bottomLineBasis": "inferred"
+      "fiscalNote": "Green Party fiscal plan ('Super-Rich Tax'), reaching $4.1bn in 2030/31.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
+      "bottomLineBasis": "inferred",
+      "fiscalByYear": [
+        0,
+        3762,
+        3883,
+        4008
+      ],
+      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
       "id": "grn-inheritance-tax",
@@ -160,11 +167,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": 953,
+      "fiscalImpactNZDm": 1001,
       "fiscalType": "revenue",
       "fiscalBasis": "party",
-      "fiscalNote": "Green Party costing, $953m to $1.1bn a year.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/greens-fiscal-plan-30-billion-health-wealth-tax-new-zealand-election-2026/",
+      "fiscalNote": "Green Party fiscal plan ('Capital Acquisitions Tax'), reaching $1.1bn in 2030/31.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
+      "fiscalByYear": [
+        0,
+        953,
+        1001,
+        1051
+      ],
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -176,10 +189,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.8,
-      "fiscalImpactNZDm": -3700,
+      "fiscalImpactNZDm": -3345,
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about 3.5 million taxpayers each save up to $1,050 a year.",
+      "fiscalNote": "Game estimate, not a costing. The Green fiscal plan gives one net figure for all its income tax changes: a cost of $1,697m, $1,775m and $1,861m. The game splits it between this and the 45% rate, so this share is an estimate.",
+      "fiscalByYear": [
+        0,
+        -3197,
+        -3345,
+        -3501
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -191,10 +211,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.5,
-      "fiscalImpactNZDm": 1500,
+      "fiscalImpactNZDm": 1570,
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes a new 45% rate on income over about $180,000, paid by around 3% of taxpayers, raises about $1.5bn after they change how they earn and report income.",
+      "fiscalNote": "Game estimate, not a costing. The Green fiscal plan gives one net figure for all its income tax changes: a cost of $1,697m, $1,775m and $1,861m. The game splits it between this and the tax-free band, so this share is an estimate.",
+      "fiscalByYear": [
+        0,
+        1500,
+        1570,
+        1640
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -206,10 +233,17 @@
       "weight": 2,
       "isBottomLine": false,
       "voterSalience": 0.4,
-      "fiscalImpactNZDm": 1200,
+      "fiscalImpactNZDm": 1436,
       "fiscalType": "revenue",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes 5 points more on the profits of the largest firms, which pay roughly a third of company tax.",
+      "fiscalBasis": "party",
+      "fiscalNote": "Green Party fiscal plan ('Big Corporations Tax').",
+      "fiscalByYear": [
+        0,
+        1370,
+        1436,
+        1502
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -221,10 +255,17 @@
       "weight": 2,
       "isBottomLine": false,
       "voterSalience": 0.5,
-      "fiscalImpactNZDm": 300,
+      "fiscalImpactNZDm": 388,
       "fiscalType": "revenue",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes 0.06% a year on about $500bn of the big four banks' liabilities.",
+      "fiscalBasis": "party",
+      "fiscalNote": "Green Party fiscal plan ('Major Banks Levy').",
+      "fiscalByYear": [
+        0,
+        373,
+        388,
+        404
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -236,10 +277,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.7,
-      "fiscalImpactNZDm": 500,
+      "fiscalImpactNZDm": 922,
       "fiscalType": "revenue",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes removing interest deductions on rental property adds back roughly the amount restoring them cost.",
+      "fiscalBasis": "party",
+      "fiscalNote": "Green Party fiscal plan ('Reverse interest deductibility').",
+      "fiscalByYear": [
+        0,
+        876,
+        922,
+        970
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -257,12 +305,19 @@
         "fiscalShare": 0.5
       },
       "voterSalience": 0.9,
-      "fiscalImpactNZDm": -500,
+      "fiscalImpactNZDm": -462,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about $500m a year of operating support, with the larger capital spend kept off the operating balance.",
-      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/",
-      "bottomLineBasis": "inferred"
+      "fiscalBasis": "party",
+      "fiscalNote": "Green Party fiscal plan, running costs under 'Power'. Building costs are capital, outside the operating budget.",
+      "bottomLineBasis": "inferred",
+      "fiscalByYear": [
+        0,
+        -424,
+        -462,
+        -540
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
+      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
       "id": "grn-public-service",
@@ -273,10 +328,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -600,
+      "fiscalImpactNZDm": -892,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. The Government's cuts save about $2.4bn over four years, so reversing them costs about $600m a year.",
+      "fiscalBasis": "party",
+      "fiscalNote": "Green Party fiscal plan ('Restoration of public sector baselines').",
+      "fiscalByYear": [
+        0,
+        -499,
+        -892,
+        -892
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
       "sourceUrl": "https://www.interest.co.nz/public-policy/140691/greens-promise-cancellation-luxon%E2%80%99s-public-service-cuts-intended-save-24"
     },
     {
@@ -288,12 +350,18 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.8,
-      "fiscalImpactNZDm": -3000,
+      "fiscalImpactNZDm": -4400,
       "fiscalType": "spending",
       "fiscalBasis": "party",
-      "fiscalNote": "The party's fiscal plan: $3bn a year over four years.",
-      "sourceUrl": "https://www.1news.co.nz/2026/10/23/full-video-green-party-releases-fiscal-plan/",
-      "fiscalSourceUrl": "https://www.1news.co.nz/2026/10/23/full-video-green-party-releases-fiscal-plan/"
+      "fiscalNote": "The Green fiscal plan lifts health by $3bn more each year, which builds up. Part comes from allowances already in Treasury's forecast, so this is the extra on top: the plan's rise in total operating allowances, which it says is mainly for health.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/GP%20FISCAL%20PLAN%202026.pdf",
+      "fiscalByYear": [
+        0,
+        -2300,
+        -4400,
+        -6500
+      ],
+      "sourceUrl": "https://www.1news.co.nz/2026/10/23/full-video-green-party-releases-fiscal-plan/"
     }
   ]
 }

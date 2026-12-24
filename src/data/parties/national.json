@@ -51,7 +51,7 @@
     {
       "partyId": "greens",
       "trust": 10,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "act",
@@ -66,12 +66,12 @@
     {
       "partyId": "tpm",
       "trust": 10,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "opportunity",
       "trust": 35,
-      "ruledOutBias": 0.3
+      "ruledOutBias": 0.1
     }
   ],
   "people": [
@@ -164,8 +164,8 @@
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
       "fiscalNote": "No direct cost; rules out new revenue.",
-      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/",
-      "bottomLineBasis": "inferred"
+      "bottomLineBasis": "inferred",
+      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
       "id": "nat-kiwisaver-compulsory",
@@ -197,6 +197,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about 60,000 births a year at $1,500 each.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -208,11 +209,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.7,
-      "fiscalImpactNZDm": -151,
+      "fiscalImpactNZDm": -32,
       "fiscalType": "spending",
       "fiscalBasis": "party",
-      "fiscalNote": "$604m for medicines, spread over four years here. National funds it from foreign aid.",
-      "fiscalSourceUrl": "https://thespinoff.co.nz/politics/13-10-2026/nationals-fiscal-plan-no-tax-cuts-but-a-fight-over-health-spending",
+      "fiscalNote": "National's $604m over four years, less $477m it says it will save from foreign aid and its foreign affairs ministry. The game spreads the difference evenly.",
+      "fiscalSourceUrl": "https://www.1news.co.nz/2026/10/06/national-says-it-will-cut-foreign-aid-to-boost-pharmac-medicines-budget/",
+      "fiscalByYear": [
+        0,
+        -32,
+        -32,
+        -32
+      ],
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -224,10 +231,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -150,
+      "fiscalImpactNZDm": -57,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about 60,000 births a year, most families taking the extra four weeks, at about $700 a week.",
+      "fiscalBasis": "party",
+      "fiscalNote": "National's costing. Leave rises in steps from July 2027 to 30 weeks from July 2029.",
+      "fiscalByYear": [
+        0,
+        -27,
+        -57,
+        -119
+      ],
+      "fiscalSourceUrl": "https://assets.national.org.nz/web/prod/Paid%20Parental%20Leave.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -303,6 +317,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $10m a year for more negotiators and offshore posts.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -333,6 +348,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Slower repayments raise the cost of lending, assumed at about $60m a year.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://www.national.org.nz/news/20261025-100-day-plan"
     }
   ]

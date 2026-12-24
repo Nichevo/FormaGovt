@@ -164,3 +164,13 @@ describe('v1.3 rules', () => {
     }
   });
 });
+
+describe('the rival bloc and stated positions', () => {
+  it('leaves out a policy a likely ally has publicly refused, so both can sign', () => {
+    // Playing Labour on election night: National leads the rival and needs both ACT and NZ First.
+    const g = waitOut(game('labour', '1.3', setupFor('result-2026-night')));
+    expect(g.partners.act!.rivalDeal!.offer.partnerPolicyIds).not.toContain('act-super-age');
+    expect(g.partners.nzfirst!.rivalBlocked).toBeFalsy();
+    expect(g.lostTo).toBe('rival');
+  });
+});

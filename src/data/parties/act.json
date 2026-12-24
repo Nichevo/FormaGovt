@@ -51,12 +51,12 @@
     {
       "partyId": "labour",
       "trust": 10,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "greens",
       "trust": 5,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "nzfirst",
@@ -66,7 +66,7 @@
     {
       "partyId": "tpm",
       "trust": 5,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "opportunity",
@@ -142,8 +142,8 @@
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
       "fiscalNote": "No direct cost; rules out new revenue.",
-      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/",
-      "bottomLineBasis": "inferred"
+      "bottomLineBasis": "inferred",
+      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
       "id": "act-two-tax-rates",
@@ -154,10 +154,17 @@
       "weight": 5,
       "isBottomLine": false,
       "voterSalience": 0.8,
-      "fiscalImpactNZDm": -2500,
+      "fiscalImpactNZDm": 0,
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes the cut mostly reaches the roughly one in four taxpayers earning over $70,000, at an average of about $2,500 each.",
+      "fiscalNote": "Game estimate, not a costing. ACT's fiscal plan leaves broad tax cuts out until the books are back in surplus, so the game starts this in 2029/30, reaching roughly one in four taxpayers at about $2,500 each.",
+      "fiscalByYear": [
+        0,
+        0,
+        0,
+        -2500
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/ACT_2026_Fiscal_Plan.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -169,10 +176,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.5,
-      "fiscalImpactNZDm": -1200,
+      "fiscalImpactNZDm": -1178,
       "fiscalType": "revenue",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes around $100bn in KiwiSaver funds earning about 6% a year, taxed at an average of about 20%. That is roughly $1.2bn of tax given up each year.",
+      "fiscalBasis": "party",
+      "fiscalNote": "ACT fiscal plan, reaching $1.4bn in 2030/31.",
+      "fiscalByYear": [
+        0,
+        -1065,
+        -1178,
+        -1303
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/ACT_2026_Fiscal_Plan.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -184,10 +198,17 @@
       "weight": 1,
       "isBottomLine": false,
       "voterSalience": 0.2,
-      "fiscalImpactNZDm": -20,
+      "fiscalImpactNZDm": -25,
       "fiscalType": "revenue",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Little crypto gain tax is collected today, so the game assumes a small loss of about $20m a year.",
+      "fiscalBasis": "party",
+      "fiscalNote": "ACT fiscal plan ('Reform crypto tax treatment').",
+      "fiscalByYear": [
+        0,
+        -24,
+        -25,
+        -27
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/ACT_2026_Fiscal_Plan.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -203,6 +224,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes 1% more of Pharmac's budget of about $1.6bn, about $16m, added each year. That averages around $60m a year over the four years.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -218,6 +240,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes a national children's cancer service costs about $50m a year to run once it opens. Building costs sit outside the operating balance.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -274,10 +297,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": 3000,
+      "fiscalImpactNZDm": 3576,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about 2% savings on roughly $150bn of core Crown spending, after protecting front-line services.",
+      "fiscalBasis": "party",
+      "fiscalNote": "ACT fiscal plan: cuts outside welfare and front-line services ($1.5bn, $2.8bn, $3.2bn) plus a $400m a year smaller allowance for new spending, which builds up.",
+      "fiscalByYear": [
+        0,
+        1902,
+        3576,
+        4416
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/ACT_2026_Fiscal_Plan.pdf",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -289,18 +319,18 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.7,
-      "fiscalImpactNZDm": 150,
+      "fiscalImpactNZDm": 816,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Savings grow as each year's rise takes effect; ACT did not publish a separate figure.",
-      "sourceUrl": "https://www.1news.co.nz/2026/10/11/act-sets-out-plan-to-raise-retirement-age-cut-debt-and-spending/",
-      "fiscalStart": "2027/28",
+      "fiscalBasis": "party",
+      "fiscalNote": "ACT fiscal plan: savings from the higher age, less the cost of early access on compassionate grounds.",
       "fiscalByYear": [
         0,
-        60,
-        150,
-        250
-      ]
+        400,
+        816,
+        1222
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/ACT_2026_Fiscal_Plan.pdf",
+      "sourceUrl": "https://www.1news.co.nz/2026/10/11/act-sets-out-plan-to-raise-retirement-age-cut-debt-and-spending/"
     },
     {
       "id": "act-wind-up-tribunal",
@@ -315,8 +345,39 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes the Tribunal's running costs of roughly $15m a year are saved.",
-      "sourceUrl": "https://www.rnz.co.nz/news/politics_election-2026/1321444/act-sets-out-plan-to-wind-up-waitangi-tribunal",
-      "fiscalStart": "2028/29"
+      "fiscalStart": "2028/29",
+      "sourceUrl": "https://www.rnz.co.nz/news/politics_election-2026/1321444/act-sets-out-plan-to-wind-up-waitangi-tribunal"
+    },
+    {
+      "id": "act-fewer-departments",
+      "title": "Cut 43 departments to 19",
+      "summary": "Merges government departments from 43 to 19, each answering to a single minister, with 18 ministers.",
+      "issue": "governance",
+      "stance": 2,
+      "weight": 4,
+      "isBottomLine": false,
+      "voterSalience": 0.5,
+      "fiscalImpactNZDm": 0,
+      "fiscalType": "spending",
+      "fiscalBasis": "estimate",
+      "fiscalNote": "ACT gives no separate figure: its fiscal plan says the mergers support the savings already counted under 'Tighter government spending'.",
+      "sourceUrl": "https://www.1news.co.nz/2026/12/22/bunch-of-hacks-seymour-dismisses-critics-of-public-service-overhaul/"
+    },
+    {
+      "id": "act-maori-seats",
+      "title": "Referendum on ending the Māori seats",
+      "summary": "Holds a binding referendum on whether to end the Māori electorates.",
+      "issue": "treaty-maori",
+      "stance": 2,
+      "weight": 3,
+      "isBottomLine": false,
+      "voterSalience": 0.5,
+      "fiscalImpactNZDm": -20,
+      "fiscalType": "spending",
+      "fiscalStart": "2028/29",
+      "fiscalBasis": "estimate",
+      "fiscalNote": "Game estimate, not a costing. Assumes about $20m a year to prepare and run a referendum.",
+      "sourceUrl": "https://www.1news.co.nz/2026/11/24/act-calls-for-maori-seats-to-go-as-mmp-overhang-fight-heats-up/"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { statedPosition } from '../data/positions';
 import { clampEase, EASE_RIVAL_DELAY_STEP, EASE_TRUST_STEP } from './ease';
 import type { Party, Policy } from '../data/schema';
 import { budgetFor, type Budget } from './budget';
@@ -1131,7 +1132,9 @@ function rivalMove(state: GameState, parties: Party[]): GameState {
     .sort((a, b) => compatibility(rival, b.party) * (state.seats[b.id] ?? 0) - compatibility(rival, a.party) * (state.seats[a.id] ?? 0));
 
   for (const { party, p } of candidates) {
-    const offer = rivalOfferFor(state, rival, party, p, rivalPartners);
+    // Allies still to sign: the rival leaves out what they have publicly refused, or it would lose them.
+    const hoped = candidates.map((c) => c.party).filter((x) => x.id !== party.id && isLikelyPartner(x, rival));
+    const offer = rivalOfferFor(state, rival, party, p, rivalPartners, hoped);
     if (!offer) continue;
     const otherAgreed = rivalProgramme(state, parties, party.id);
     const coalition =
@@ -1184,13 +1187,21 @@ function rivalMove(state: GameState, parties: Party[]): GameState {
 }
 
 /** The rival's offer: everything it can live with, more each time, without breaking its partners' red lines. */
-function rivalOfferFor(state: GameState, rival: Party, party: Party, p: PartnerState, rivalPartners: Party[]): Offer | null {
+function rivalOfferFor(
+  state: GameState,
+  rival: Party,
+  party: Party,
+  p: PartnerState,
+  rivalPartners: Party[],
+  hoped: Party[],
+): Offer | null {
+  const losesAlly = (pol: Policy) => !pol.isBottomLine && hoped.some((x) => statedPosition(x.id, pol.id)?.reaction === -2);
   const crossesPartner = (pol: Policy) => rivalPartners.some((x) => reactionTo(x, pol) === -2);
   const compromisePolicyIds: string[] = [];
   const included: Policy[] = [];
   for (const pol of party.policies) {
     const acceptable = pol.isBottomLine || reactionTo(rival, pol) >= 0;
-    if (!acceptable) continue;
+    if (!acceptable || losesAlly(pol)) continue;
     if (crossesPartner(pol)) {
       if (!pol.isBottomLine) continue;
       // A bottom line that would upset its partners: offer a stand-in, the compromise, or skip this party.
@@ -1205,7 +1216,7 @@ function rivalOfferFor(state: GameState, rival: Party, party: Party, p: PartnerS
     included.push(pol);
   }
   const extra = party.policies
-    .filter((pol) => !included.includes(pol) && !crossesPartner(pol))
+    .filter((pol) => !included.includes(pol) && !crossesPartner(pol) && !losesAlly(pol))
     .slice(0, 2 * p.rivalAttempts);
   const coalition =
     (state.seats[rival.id] ?? 0) + rivalPartners.reduce((s, x) => s + (state.seats[x.id] ?? 0), 0) + (state.seats[party.id] ?? 0);
@@ -1219,7 +1230,7 @@ function rivalOfferFor(state: GameState, rival: Party, party: Party, p: PartnerS
     partnerId: party.id,
     partnerPolicyIds: [...included, ...extra].map((pol) => pol.id),
     playerPolicyIds: rival.policies
-      .filter((pol) => pol.weight >= 4 && reactionTo(party, pol) >= 0 && !crossesPartner(pol))
+      .filter((pol) => pol.weight >= 4 && reactionTo(party, pol) >= 0 && !crossesPartner(pol) && !losesAlly(pol))
       .map((pol) => pol.id),
     compromisePolicyIds,
     portfolios: ordered.slice(0, Math.max(expected, 1 + Math.min(2, p.rivalAttempts))),

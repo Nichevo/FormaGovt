@@ -161,7 +161,7 @@ export const PartySchema = z.object({
   ratification: RatificationSchema,
   relationships: z.array(RelationshipSchema),
   people: z.array(PersonSchema).min(1),
-  policies: z.array(PolicySchema).min(8).max(12),
+  policies: z.array(PolicySchema).min(8).max(14),
 });
 export type Party = z.infer<typeof PartySchema>;
 

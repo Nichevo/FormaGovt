@@ -131,8 +131,9 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $30m a year more for staff and market studies.",
-      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/",
-      "bottomLineBasis": "declared"
+      "bottomLineBasis": "declared",
+      "fiscalStart": "2027/28",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/"
     },
     {
       "id": "opp-lobbying-reform",
@@ -153,8 +154,9 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $10m a year for a register and an oversight office.",
-      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/",
-      "bottomLineBasis": "declared"
+      "bottomLineBasis": "declared",
+      "fiscalStart": "2027/28",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/"
     },
     {
       "id": "opp-health-plan",
@@ -175,8 +177,8 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "A planning commitment; funding comes later.",
-      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/",
-      "bottomLineBasis": "declared"
+      "bottomLineBasis": "declared",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/"
     },
     {
       "id": "opp-bottom-trawling",
@@ -186,7 +188,9 @@
       "stance": -1.5,
       "weight": 4,
       "isBottomLine": true,
-      "orPolicyIds": ["opp-paris"],
+      "orPolicyIds": [
+        "opp-paris"
+      ],
       "flex": "soft",
       "compromise": {
         "title": "Bottom trawling phased out in protected areas first",
@@ -198,8 +202,9 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $20m a year to help the fishing industry move to other methods.",
-      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/",
-      "bottomLineBasis": "declared"
+      "bottomLineBasis": "declared",
+      "fiscalStart": "2027/28",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/"
     },
     {
       "id": "opp-paris",
@@ -209,7 +214,9 @@
       "stance": -1.5,
       "weight": 4,
       "isBottomLine": true,
-      "orPolicyIds": ["opp-bottom-trawling"],
+      "orPolicyIds": [
+        "opp-bottom-trawling"
+      ],
       "flex": "firm",
       "compromise": {
         "title": "Keep Paris commitments, Commission review",
@@ -221,8 +228,8 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "No near-term operating cost in the game.",
-      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/",
-      "bottomLineBasis": "declared"
+      "bottomLineBasis": "declared",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/29/no-land-tax-or-citizens-income-in-opportunitys-bottom-lines/"
     },
     {
       "id": "opp-land-tax",
@@ -233,10 +240,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": 4000,
+      "fiscalImpactNZDm": 4800,
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes a low annual rate on land value, excluding the family home, on land worth about $1 trillion. Opportunity uses it to fund income tax cuts.",
+      "fiscalNote": "Game estimate, not a costing. The full tax is forecast to raise about $24bn a year, homes included, but Opportunity phases its tax reset in over ten years. The game assumes a tenth more each year from 2027/28.",
+      "fiscalByYear": [
+        0,
+        2400,
+        4800,
+        7200
+      ],
+      "fiscalSourceUrl": "https://www.deloitte.com/nz/en/services/tax/perspectives/election-tax-policies-part-one.html",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -248,10 +262,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -5000,
+      "fiscalImpactNZDm": -4000,
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes a flat payment to adults, minus the benefits it replaces. The net cost depends heavily on the design, so the game takes a middle figure of $5bn.",
+      "fiscalNote": "Game estimate, not a costing. Opportunity says the land tax pays for this with about $4bn a year left over, which puts the full net cost near $20bn. It phases in over ten years; the game assumes a tenth more each year from 2027/28.",
+      "fiscalByYear": [
+        0,
+        -2000,
+        -4000,
+        -6000
+      ],
+      "fiscalSourceUrl": "https://www.opportunity.org.nz/tax-reset",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -263,10 +284,17 @@
       "weight": 2,
       "isBottomLine": false,
       "voterSalience": 0.4,
-      "fiscalImpactNZDm": -1500,
+      "fiscalImpactNZDm": 0,
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes a new tax scale that lowers tax for most earners, partly paid for by the land value tax.",
+      "fiscalNote": "The party gives no separate figure. Its 'about $4bn left over' covers the whole tax reset, so the game counts the new scale inside the Citizen's Income.",
+      "fiscalByYear": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "fiscalSourceUrl": "https://www.opportunity.org.nz/tax-reset",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -282,6 +310,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes extra Crown contributions for lower earners of about $300m a year.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     }
   ]

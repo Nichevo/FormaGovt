@@ -237,7 +237,8 @@ describe('every pairing', () => {
         else if (workable(after[a]![b]!)) gained++;
       }
     }
-    expect(gained).toBeGreaterThanOrEqual(18);
+    // Parties that ruled each other out before the election are harder to pair since v1.4.
+    expect(gained).toBeGreaterThanOrEqual(15);
   }, 120_000);
 
   it('keeps the voter mood the same for a game with no deals', () => {

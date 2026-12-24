@@ -57,12 +57,12 @@
     {
       "partyId": "act",
       "trust": 10,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "nzfirst",
       "trust": 25,
-      "ruledOutBias": 0
+      "ruledOutBias": 0.35
     },
     {
       "partyId": "tpm",
@@ -154,14 +154,19 @@
         "fiscalShare": 0.5
       },
       "voterSalience": 0.9,
-      "fiscalImpactNZDm": 560,
+      "fiscalImpactNZDm": 385,
       "fiscalType": "revenue",
-      "fiscalStart": "2027/28",
       "fiscalBasis": "party",
-      "fiscalNote": "Labour expects $2.8bn over five years; averaged here.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/labour-fiscal-plan-2026-pay-equity-national/",
-      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/",
-      "bottomLineBasis": "inferred"
+      "fiscalNote": "Labour's fiscal plan, reaching $1.35bn in 2030/31.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
+      "bottomLineBasis": "inferred",
+      "fiscalByYear": [
+        0,
+        100,
+        385,
+        965
+      ],
+      "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
       "id": "lab-gp-visits",
@@ -171,7 +176,9 @@
       "stance": -1.5,
       "weight": 5,
       "isBottomLine": true,
-      "orPolicyIds": ["lab-prescriptions"],
+      "orPolicyIds": [
+        "lab-prescriptions"
+      ],
       "flex": "firm",
       "compromise": {
         "title": "One free GP visit a year, phased in",
@@ -179,12 +186,19 @@
         "fiscalShare": 0.4
       },
       "voterSalience": 0.9,
-      "fiscalImpactNZDm": -350,
+      "fiscalImpactNZDm": -465,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about 3.5 million eligible adults use an average of two of the three visits at about $50 each. Labour counts it inside $15.5bn of extra health funding.",
-      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/",
-      "bottomLineBasis": "inferred"
+      "fiscalBasis": "party",
+      "fiscalNote": "Labour's fiscal plan, 'Three Free GPs'. The Medicard and clinic grants are extra and not counted here.",
+      "bottomLineBasis": "inferred",
+      "fiscalByYear": [
+        0,
+        -298,
+        -465,
+        -484
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
+      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
       "id": "lab-prescriptions",
@@ -195,11 +209,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.7,
-      "fiscalImpactNZDm": -110,
+      "fiscalImpactNZDm": -74,
       "fiscalType": "spending",
-      "fiscalStart": "2027/28",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes the $5 charge applies to about 22 million items a year.",
+      "fiscalBasis": "party",
+      "fiscalNote": "Labour's fiscal plan, $74m a year.",
+      "fiscalByYear": [
+        0,
+        -74,
+        -74,
+        -74
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -211,10 +231,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -300,
+      "fiscalImpactNZDm": 0,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes extra contributions for state-sector staff, plus tax lost as businesses deduct their extra contributions.",
+      "fiscalBasis": "party",
+      "fiscalNote": "In Labour's fiscal plan the extra tax on employer contributions covers the cost to government as an employer and the parental leave top-up, so it nets to about zero each year.",
+      "fiscalByYear": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -226,27 +253,39 @@
       "weight": 2,
       "isBottomLine": false,
       "voterSalience": 0.3,
-      "fiscalImpactNZDm": -200,
+      "fiscalImpactNZDm": -67,
       "fiscalType": "revenue",
       "fiscalBasis": "party",
-      "fiscalNote": "Labour costs this and the write-off at about $1.56bn together; split and spread over four years here.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/labour-fiscal-plan-2026-pay-equity-national/",
+      "fiscalNote": "Labour's fiscal plan, starting in 2028/29.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
+      "fiscalByYear": [
+        0,
+        0,
+        -67,
+        -70
+      ],
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
       "id": "lab-business-writeoff",
-      "title": "$10,000 equipment write-off",
-      "summary": "Replaces Investment Boost with an immediate write-off of up to $10,000 of equipment for businesses with turnover under $10 million.",
+      "title": "Swap Investment Boost for a $10,000 write-off",
+      "summary": "Ends the Investment Boost tax deduction and lets businesses write off equipment costing up to $10,000 straight away.",
       "issue": "tax",
       "stance": -0.5,
       "weight": 2,
       "isBottomLine": false,
       "voterSalience": 0.3,
-      "fiscalImpactNZDm": -190,
+      "fiscalImpactNZDm": 1359,
       "fiscalType": "revenue",
       "fiscalBasis": "party",
-      "fiscalNote": "Labour costs this and the GST threshold at about $1.56bn together; split and spread over four years here.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/labour-fiscal-plan-2026-pay-equity-national/",
+      "fiscalNote": "Labour's fiscal plan: ending Investment Boost saves $2,105m, $1,965m and $1,857m; the write-off costs $132m, $606m and $359m.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
+      "fiscalByYear": [
+        0,
+        1973,
+        1359,
+        1498
+      ],
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -274,11 +313,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -625,
+      "fiscalImpactNZDm": -558,
       "fiscalType": "spending",
       "fiscalBasis": "party",
-      "fiscalNote": "$2.5bn over four years for care and support workers. National cites a Treasury estimate of $11bn for full restoration.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/labour-fiscal-plan-2026-pay-equity-national/",
+      "fiscalNote": "Labour's fiscal plan: a $4 an hour rise for care and support workers. Later settlements are not costed. National cites a Treasury estimate of $11bn for full restoration.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
+      "fiscalByYear": [
+        -279,
+        -558,
+        -558,
+        -558
+      ],
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -290,11 +335,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.7,
-      "fiscalImpactNZDm": -190,
+      "fiscalImpactNZDm": -130,
       "fiscalType": "spending",
       "fiscalBasis": "party",
-      "fiscalNote": "$760m in rent subsidies, spread over four years here.",
-      "fiscalSourceUrl": "https://newswire.co.nz/2026/10/labour-fiscal-plan-2026-pay-equity-national/",
+      "fiscalNote": "Labour's fiscal plan: rent subsidies for 6,000 homes, reaching $335m in 2030/31. Building costs are capital, outside the operating budget.",
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
+      "fiscalByYear": [
+        0,
+        0,
+        -130,
+        -295
+      ],
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -337,10 +388,17 @@
       "weight": 3,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -150,
+      "fiscalImpactNZDm": 0,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about $150m a year to councils to make up lost fare revenue.",
+      "fiscalBasis": "party",
+      "fiscalNote": "Labour's fiscal plan pays for this by moving 1% of the National Land Transport Fund, not from the operating budget.",
+      "fiscalByYear": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "fiscalSourceUrl": "https://www.interest.co.nz/sites/default/files/2026-10/Labour%20Fiscal%20Plan%202026.pdf",
       "sourceUrl": "https://www.odt.co.nz/news/national/cost-of-living-no-1-priority-labour-releases-manifesto-tgxe8giu"
     }
   ]
