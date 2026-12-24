@@ -1,6 +1,6 @@
 import { PARTIES } from '../data/parties';
-import { BASELINE, budgetFor } from './budget';
-import { programmeOf, summarise, type GameState } from './game';
+import { BASELINE } from './budget';
+import { budgetOf, programmeOf, summarise, type GameState } from './game';
 
 export interface Achievement {
   id: string;
@@ -43,7 +43,7 @@ export function earnedBy({ game, scenarioId, daily, partiesWon }: AchievementCon
   if (s.score >= 80) earned.push('high-score');
   if (game.day <= 4) earned.push('quick');
   if (s.mood.mood >= 80) earned.push('happy-voters');
-  if (budgetFor(programmeOf(game, PARTIES, false)).balance >= BASELINE.balanceNZDm) earned.push('budget-hawk');
+  if (budgetOf(game, programmeOf(game, PARTIES, false)).balance >= BASELINE.balanceNZDm) earned.push('budget-hawk');
   if ((game.seats[game.playerId] ?? 0) < 15) earned.push('kingmaker');
   if (game.govType === 'grand-coalition') earned.push('grand-coalition');
   if (game.govType === 'minority') earned.push('minority');

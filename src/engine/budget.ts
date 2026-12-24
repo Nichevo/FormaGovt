@@ -1,6 +1,7 @@
 import baseline from '../data/baseline-2026.json';
 import budget2026 from '../data/budget-2026-categories.json';
 import type { Issue, Party, Policy } from '../data/schema';
+import { OVERLAPS } from './links';
 
 export const YEARS = baseline.years as readonly string[];
 /** The year the score, the AI and the meter are measured against. */
@@ -94,6 +95,8 @@ export interface Budget {
   debt: { baseline: number; withDeal: number };
   /** Spending cuts in the programme (NZ$m, 2028/29), which some parties object to. */
   servicesCuts: number;
+  /** Policies left out of the sums because a larger version of the same idea is counted. */
+  overlapping: Policy[];
 }
 
 function group(lines: BudgetLine[], keyOf: (l: BudgetLine) => string): BudgetGroup[] {
@@ -109,10 +112,13 @@ function group(lines: BudgetLine[], keyOf: (l: BudgetLine) => string): BudgetGro
     .sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
 }
 
-/** The budget once a programme of policies is added to Treasury's forecast. Pass the parties to group by owner. */
-export function budgetFor(policies: Policy[], parties: Party[] = []): Budget {
+/**
+ * The budget once a programme of policies is added to Treasury's forecast. Pass the parties
+ * to group by owner. With countOnce, two versions of the same idea count as the larger one.
+ */
+export function budgetFor(policies: Policy[], parties: Party[] = [], countOnce = false): Budget {
   const seen = new Set<string>();
-  const lines: BudgetLine[] = [];
+  let lines: BudgetLine[] = [];
   for (const policy of policies) {
     if (seen.has(policy.id) || policy.fiscalImpactNZDm === null) continue;
     seen.add(policy.id);
@@ -122,6 +128,17 @@ export function budgetFor(policies: Policy[], parties: Party[] = []): Budget {
     lines.push({ policy, impact: years[KEY_YEAR_INDEX]!, years, total: years.reduce((s, v) => s + v, 0), ownerId });
   }
   lines.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact) || Math.abs(b.total) - Math.abs(a.total));
+
+  const overlapping = countOnce
+    ? OVERLAPS.flatMap((ids) =>
+        lines
+          .filter((l) => ids.includes(l.policy.id))
+          .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))
+          .slice(1)
+          .map((l) => l.policy),
+      )
+    : [];
+  lines = lines.filter((l) => !overlapping.includes(l.policy));
 
   const years: BudgetYear[] = YEARS.map((year, i) => {
     const revenue = lines.filter((l) => l.policy.fiscalType === 'revenue').reduce((s, l) => s + l.years[i]!, 0);
@@ -152,6 +169,7 @@ export function budgetFor(policies: Policy[], parties: Party[] = []): Budget {
     estimateShare: size === 0 ? 0 : estimated / size,
     debt: { baseline: debtBase, withDeal: Math.round(withDeal * 10) / 10 },
     servicesCuts,
+    overlapping,
   };
 }
 

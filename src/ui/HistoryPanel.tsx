@@ -1,12 +1,16 @@
+import { colourOf } from './colours';
 import { useRef, useState } from 'react';
 import { PARTY_BY_ID } from '../data/parties';
-import { clearHistory, exportHistory, importHistory, loadHistory, type PlayRecord } from './history';
+import { clearHistory, exportHistory, importHistory, loadHistory, replayOf, type PlayRecord } from './history';
 import type { Challenge } from './share';
+
+const SHOWN = 10;
 
 /** Past games kept in this browser, with a way to replay the same setup. */
 export function HistoryPanel({ onReplay }: { onReplay: (c: Challenge) => void }) {
   const [records, setRecords] = useState<PlayRecord[]>(loadHistory);
   const [note, setNote] = useState('');
+  const [all, setAll] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   return (
@@ -16,10 +20,10 @@ export function HistoryPanel({ onReplay }: { onReplay: (c: Challenge) => void })
         <p className="muted">Finished games appear here. They are saved in this browser only.</p>
       ) : (
         <ul className="history">
-          {records.slice(0, 10).map((r) => {
+          {records.slice(0, all ? undefined : SHOWN).map((r) => {
             const party = PARTY_BY_ID[r.playerId];
             return (
-              <li key={r.id} style={{ borderLeftColor: party?.colour }}>
+              <li key={r.id} style={{ borderLeftColor: colourOf(r.playerId) }}>
                 <span>
                   <strong>{party?.name ?? r.playerId}</strong>{' '}
                   {r.outcome === 'won'
@@ -32,16 +36,21 @@ export function HistoryPanel({ onReplay }: { onReplay: (c: Challenge) => void })
                   <span className="muted small">
                     {' '}
                     · {r.scenarioLabel}
-                    {r.daily ? ' (daily)' : ''} · v{r.rules ?? '1.1'} rules{r.ease ? ` · ease ${r.ease}` : ''} · {new Date(r.at).toLocaleDateString()}
+                    {r.daily ? ' (daily)' : ''} · v{r.rules ?? '1.1'} rules{r.days ? ` · ${r.days} days` : ''}{r.ease ? ` · ease ${r.ease}` : ''} · {new Date(r.at).toLocaleDateString('en-NZ')}
                   </span>
                 </span>
-                <button type="button" onClick={() => onReplay({ ...r, days: r.days ?? 10, rules: r.rules ?? '1.1', challenges: !!r.challenges, turnout: r.turnout ?? null, ease: r.ease ?? 0, daily: false })}>
+                <button type="button" onClick={() => onReplay(replayOf(r))}>
                   Replay
                 </button>
               </li>
             );
           })}
         </ul>
+      )}
+      {records.length > SHOWN && (
+        <button type="button" className="link" onClick={() => setAll(!all)}>
+          {all ? 'Show fewer' : `Show all ${records.length} games`}
+        </button>
       )}
       <div className="row-buttons">
         {records.length > 0 && (
@@ -74,8 +83,10 @@ export function HistoryPanel({ onReplay }: { onReplay: (c: Challenge) => void })
             const file = e.target.files?.[0];
             if (!file) return;
             try {
-              setRecords(await importHistory(file));
-              setNote('Imported.');
+              const before = records.length;
+              const merged = await importHistory(file);
+              setRecords(merged);
+              setNote(merged.length > before ? 'Imported.' : 'No new games found in that file.');
             } catch {
               setNote('That file could not be read.');
             }

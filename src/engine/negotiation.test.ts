@@ -37,7 +37,7 @@ describe('portfolios', () => {
   it('only offers roles a party has someone skilled for', () => {
     expect(eligiblePortfolios(party('nzfirst'))).toContain('foreign-affairs');
     expect(eligiblePortfolios(party('opportunity'))).not.toContain('foreign-affairs');
-    expect(bestPersonFor(party('national'), 'finance')?.name).toBe('Nicola Willis');
+    expect(bestPersonFor(party('national'), 'finance')?.name).toBe('National finance spokesperson');
   });
 });
 

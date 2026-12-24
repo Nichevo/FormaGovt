@@ -7,6 +7,7 @@ import {
   reopenDeal,
   rulesOf,
   summarise,
+  takenPortfolios,
   waitDay,
   type GameState,
 } from './game';
@@ -151,6 +152,13 @@ export function playBot(
     }
     const draft = drafts[id]!;
     respectPartners(draft);
+    if (rulesOf(g).repairs && draft.arrangement === 'coalition') {
+      // Offer a role that is still free, as the screen shows which are promised.
+      const taken = takenPortfolios(g, id);
+      draft.portfolios = draft.portfolios.filter((p) => !taken.has(p));
+      const free = eligiblePortfolios(byId.get(id)!).find((p) => !taken.has(p));
+      if (draft.portfolios.length === 0 && free) draft.portfolios.push(free);
+    }
     g = makeOffer(g, parties, draft);
     const r = g.log.filter((l) => l.offer && l.partnerId === id).at(-1)?.response;
     if (r?.counter?.addPolicy) {
@@ -192,10 +200,12 @@ export function rateDifficulty(
   parties: Party[],
   setup: { seats: Record<string, number>; majority: number; totalSeats: number; days?: number; rules?: RulesVersion; ease?: number },
   seeds: number[] = [11, 22, 33],
+  /** Rate only this party. */
+  only?: string,
 ): Record<string, Difficulty> {
   const ratings: Record<string, Difficulty> = {};
   for (const player of parties) {
-    if ((setup.seats[player.id] ?? 0) === 0) continue;
+    if ((setup.seats[player.id] ?? 0) === 0 || (only && player.id !== only)) continue;
     const runs = (['closest', 'seats'] as const).flatMap((strategy) =>
       seeds.map((seed) => playBot(player, parties, { ...setup, seed }, strategy).won),
     );

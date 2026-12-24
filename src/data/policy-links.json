@@ -1,0 +1,30 @@
+{
+  "note": "How policies from different parties fit together, set by the game. Opposites cannot both be in one government's programme. Overlaps are versions of the same idea: a government can agree to both, but the budget counts the larger one only.",
+  "opposites": [
+    ["nat-no-new-taxes", "lab-cgt"],
+    ["nat-no-new-taxes", "grn-wealth-tax"],
+    ["nat-no-new-taxes", "grn-inheritance-tax"],
+    ["nat-no-new-taxes", "grn-bank-levy"],
+    ["nat-no-new-taxes", "tpm-wealth-tax"],
+    ["nat-no-new-taxes", "tpm-stamp-duty"],
+    ["nat-no-new-taxes", "opp-land-tax"],
+    ["act-no-wealth-taxes", "lab-cgt"],
+    ["act-no-wealth-taxes", "grn-wealth-tax"],
+    ["act-no-wealth-taxes", "grn-inheritance-tax"],
+    ["act-no-wealth-taxes", "tpm-wealth-tax"],
+    ["act-two-tax-rates", "grn-top-rate"],
+    ["act-two-tax-rates", "opp-income-tax"],
+    ["grn-top-rate", "opp-income-tax"],
+    ["act-spending-restraint", "grn-public-service"],
+    ["act-wind-up-tribunal", "tpm-te-tiriti"],
+    ["nzf-paris-exit", "opp-paris"],
+    ["nzf-offshore-survey", "lab-offshore-ban"]
+  ],
+  "overlaps": [
+    ["grn-wealth-tax", "tpm-wealth-tax"],
+    ["grn-company-tax", "tpm-company-tax"],
+    ["grn-tax-free-band", "tpm-tax-free-30k"],
+    ["nat-baby-boost", "nzf-newborn-kiwisaver"],
+    ["nat-kiwisaver-compulsory", "opp-kiwisaver", "lab-kiwisaver-employer"]
+  ]
+}

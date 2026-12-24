@@ -1,3 +1,4 @@
+import { colourOf } from './colours';
 import { useEffect, useRef } from 'react';
 import { PARTIES } from '../data/parties';
 import { ISSUE_LABELS, type Policy } from '../data/schema';
@@ -26,7 +27,7 @@ export function PolicyCard({ policy, onClose }: { policy: Policy; onClose: () =>
   const owner = ownerOf(PARTIES, policy.id);
   return (
     <dialog ref={ref} className="policy-card" onClose={onClose} onCancel={onClose}>
-      <div className="policy-card-head" style={{ borderTopColor: owner?.colour }}>
+      <div className="policy-card-head" style={{ borderTopColor: owner && colourOf(owner.id) }}>
         <span className="muted small">
           {owner?.name} · {ISSUE_LABELS[policy.issue]}
         </span>

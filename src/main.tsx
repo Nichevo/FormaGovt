@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ElectionDayNotice } from './ui/ElectionDayNotice';
 import { isElectionDay } from './electionDay';
 import './ui/styles.css';
@@ -13,7 +14,13 @@ function Root() {
     const timer = setInterval(() => setBlocked(isElectionDay()), 30_000);
     return () => clearInterval(timer);
   }, []);
-  return blocked ? <ElectionDayNotice /> : <App />;
+  return blocked ? (
+    <ElectionDayNotice />
+  ) : (
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  );
 }
 
 createRoot(document.getElementById('root')!).render(

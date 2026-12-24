@@ -1,5 +1,5 @@
 import { PARTIES } from '../data/parties';
-import { POLLS } from '../data/scenarios';
+import { POLLS, RESULTS_2026 } from '../data/scenarios';
 import { BASELINE } from '../engine/budget';
 import { DISCLAIMER } from './Disclaimer';
 import { VERSION_LABEL } from '../version';
@@ -25,34 +25,35 @@ export function About({ onClose }: { onClose: () => void }) {
 
       <h3>Your first game</h3>
       <ol>
-        <li>Pick where the seats come from (the poll average is a good start) and leave variance off.</li>
-        <li>Pick a party marked easy for that result. The badge comes from test plays of the same result.</li>
+        <li>Keep the 2026 official result and leave variance off, or pick another result to play.</li>
+        <li>Pick a party. The badge shows how hard test plays found it on that result. If none is easy, move the Ease slider up for your first game.</li>
         <li>
           Open talks with the party closest to you (highest % match). Include their bottom lines (🔒), ask them to back
-          a few of your policies, and send. Each offer uses one of your 21 days (10 in a short game).
+          a few of your policies, and send. A typical offer uses one of your 21 days (10 in a short game). Small ones take no time.
         </li>
         <li>Read the reply. A counter-offer is filled in for you. A red line means take that policy out.</li>
         <li>Watch the rival bloc: if it reaches a majority first, you lose.</li>
         <li>When a deal is signed, pick how to present it at the press conference.</li>
-        <li>Use "Wait for news" to skip quiet days.</li>
+        <li>Use "Wait for news" to skip quiet days. Your game is saved in this browser as you go.</li>
       </ol>
 
       <p className="muted small">{VERSION_LABEL}</p>
-      <h3>What changed in v1.1</h3>
+      <h3>What changed in each version</h3>
       <ul>
-        <li>A Budget tab: four years of forecasts, revenue against spending, the cost by category and by party, and every costed policy labelled as a party costing or a game estimate.</li>
-        <li>Talks run three weeks by default, with a ten-day short game.</li>
-        <li>Clearer progress: how many seats each bloc is short, what changed since yesterday, paths to a majority and morning news.</li>
-        <li>Partners expect a fair share of cabinet, and fiscal hawks can turn down deals on the budget alone.</li>
-        <li>Some bottom lines can bend to a compromise version, written for the game and labelled as such.</li>
-        <li>You can reopen a deal once per party, and a new deal that upsets an existing partner forces you to renegotiate.</li>
-        <li>Parties courted by both blocs hold out for more, NZ First most of all.</li>
-        <li>Deals with the rival bloc now go through each party's sign-off, and the talks log explains why a party signed with the other side.</li>
-        <li>Partners can come back to you asking to change a thin deal. A strong deal rarely prompts this.</li>
-        <li>Small offers and changes take no time, up to two a day, while big offers take two days.</li>
-        <li>Some bottom lines are an either-or: the party needs one of two of its policies, not both.</li>
-        <li>Parties far to the left or right only bargain hard with their natural side, and are marked as unlikely partners for the other.</li>
-        <li>Budget objections name the items in the deal that would fix them, and the Budget tab sets your deal against the last Budget by category.</li>
+        <li>
+          <strong>v1.3:</strong> your game is saved as you play and can be resumed. Fairer rules: a signed deal is needed to
+          govern short of a majority, a government cannot promise opposites, support partners vote against what they cannot
+          accept instead of walking out, and parties you fall out with can join the rival. Also "How they vote" by age and sex.
+        </li>
+        <li>
+          <strong>v1.2:</strong> the real 2026 result, the Ease setting and "Who votes?". Parties guard their own voters, small
+          parties soften, and deals can use select committees, members' bills, agree to disagree and abstentions. Optional
+          leadership challenges.
+        </li>
+        <li>
+          <strong>v1.1:</strong> the Budget tab, three weeks of talks, fair cabinet shares, bottom lines that can bend,
+          reopening deals, and parties that hold out when both blocs court them.
+        </li>
       </ul>
       <p>Tips appear above the talks during play. You can hide them and bring them back at any time.</p>
 
@@ -82,15 +83,19 @@ export function About({ onClose }: { onClose: () => void }) {
         <li>Talks replies come from each party's "negotiating team" and are written by the game, not quoted.</li>
         <li>Only party leaders and a few key figures are named; other MPs are role titles.</li>
         <li>No party logos are used, and no party has endorsed the game.</li>
-        <li>The game is switched off on election day, 7 November 2026.</li>
+        <li>The game was switched off on election day, 7 November 2026.</li>
         <li>The 2017 scenario is a what-if: real 2017 seats played with today's parties and policies.</li>
       </ul>
 
       <h3>Where the data comes from</h3>
       <ul>
         <li>
-          Seats: the {POLLS.length} most recent public polls (
-          {[...new Set(POLLS.map((p) => p.pollster))].join(', ')}) or the official 2023 result, shared out with MMP rules.
+          Seats: the official 2026 result (
+          <a href={RESULTS_2026.official.officialUrl} target="_blank" rel="noreferrer">
+            Electoral Commission
+          </a>
+          ), the election-night count, the {POLLS.length} most recent public polls (
+          {[...new Set(POLLS.map((p) => p.pollster))].join(', ')}) or the official 2023 and 2017 results, shared out with MMP rules.
         </li>
         <li>
           Budget: {BASELINE.label}, a ${(BASELINE.balanceNZDm / 1000).toFixed(1)}bn surplus.{' '}

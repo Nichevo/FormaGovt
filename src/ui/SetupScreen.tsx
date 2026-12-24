@@ -1,9 +1,10 @@
+import { colourOf } from './colours';
 import { clampEase, EASE_LABELS, MAX_EASE } from '../engine/ease';
 import { useMemo, useState } from 'react';
 import { allocateSeats } from '../engine/seats';
 import { applyVariance, type VarianceLevel } from '../engine/variance';
 import { randomSeed } from '../engine/random';
-import { rateDifficulty } from '../engine/bot';
+import { useDifficulty } from './useDifficulty';
 import { PARTIES, PARTY_BY_ID } from '../data/parties';
 import { SCENARIOS } from '../data/scenarios';
 import { Hemicycle } from './Hemicycle';
@@ -14,7 +15,7 @@ import { AchievementsPanel } from './AchievementsPanel';
 import { dailyChallenge, DAILY_SCENARIO_ID, DAILY_VARIANCE } from '../engine/daily';
 import { DEFAULT_DAYS, SHORT_DAYS } from '../engine/game';
 import type { Challenge } from './share';
-import { LATEST_RULES, RULES_LABELS, RULES_VERSIONS, type RulesVersion } from '../engine/rules';
+import { LATEST_RULES, RULES_LABELS, RULES_VERSIONS, rulesFor, type RulesVersion } from '../engine/rules';
 import { applyTurnout, defaultTurnout, isDefaultTurnout, type TurnoutSettings } from '../engine/turnout';
 import { WhoVotes } from './WhoVotes';
 
@@ -48,8 +49,9 @@ export function SetupScreen({
   const [scenarioId, setScenarioId] = useState(known?.scenarioId ?? SCENARIOS[0]!.id);
   const [chosenVariance, setVariance] = useState<Exclude<VarianceLevel, 'custom'>>(known?.variance ?? 'off');
   const [seed, setSeed] = useState(() => known?.seed ?? randomSeed());
-  const [short, setShort] = useState(known?.days === SHORT_DAYS);
-  const days = short ? SHORT_DAYS : DEFAULT_DAYS;
+  // A link can carry any length of talks, so keep it unless the player changes it.
+  const [days, setDays] = useState(known?.days ?? DEFAULT_DAYS);
+  const short = days === SHORT_DAYS;
   const [rules, setRules] = useState<RulesVersion>(known?.rules ?? LATEST_RULES);
   const [challenges, setChallenges] = useState(known ? !!known.challenges : true);
   const [turnout, setTurnout] = useState<TurnoutSettings>(() => known?.turnout ?? defaultTurnout());
@@ -71,18 +73,15 @@ export function SetupScreen({
     [unchanged, scenario, turnout, variance, seed],
   );
   // Difficulty depends on the result, so rate it from test plays of this one.
-  const difficulty = useMemo(
-    () =>
-      rateDifficulty(PARTIES, {
-        seats: Object.fromEntries(result.parties.map((p) => [p.partyId, p.total])),
-        majority: result.majority,
-        totalSeats: result.totalSeats,
-        days,
-        rules,
-        ease,
-      }),
-    [result, days, rules, ease],
-  );
+  const difficulty = useDifficulty({
+    seats: Object.fromEntries(result.parties.map((p) => [p.partyId, p.total])),
+    majority: result.majority,
+    totalSeats: result.totalSeats,
+    days,
+    rules,
+    ease,
+  });
+  const leadership = rulesFor(rules).caucusFloor;
   const ordered = [...result.parties].sort((a, b) => b.total - a.total);
   const byPosition = [...result.parties].sort((a, b) => leftRight(a.partyId) - leftRight(b.partyId));
   const seatsOf = (id: string) => result.parties.find((p) => p.partyId === id)?.total ?? 0;
@@ -92,14 +91,15 @@ export function SetupScreen({
     <>
       {known?.daily ? (
         <section className="panel challenge-note">
-          Today's challenge: everyone in New Zealand gets the same election-night result and party today. A new one starts
-          at midnight.
+          Today's challenge: everyone in New Zealand gets the same party and the same result today, the real one
+          with small random swings. A new challenge starts at midnight.
         </section>
       ) : (
         known && (
           <section className="panel challenge-note">
-            You are playing a shared setup: the same election result{known.playerId ? ' and party' : ''} as the person
-            who sent it. Change anything you like.
+            {known.replay
+              ? 'You are replaying one of your own games: the same election result and party. Change anything you like.'
+              : `You are playing a shared setup: the same election result${known.playerId ? ' and party' : ''} as the person who sent it. Change anything you like.`}
           </section>
         )
       )}
@@ -192,7 +192,7 @@ export function SetupScreen({
               return (
                 <tr key={p.partyId} className={p.qualified ? '' : 'out'}>
                   <td>
-                    <span className="swatch" style={{ background: party.colour }} />
+                    <span className="swatch" style={{ background: colourOf(party.id) }} />
                     {party.name}
                   </td>
                   <td>{p.votePercent.toFixed(1)}%</td>
@@ -229,7 +229,7 @@ export function SetupScreen({
         <h2>2. Choose your party</h2>
         <p className="muted small">
           Difficulty is rated for this result by test plays: easy if a simple strategy usually forms a government, hard if
-          it never does.
+          it never does. Hard parties can still win: the test plays only try simple deals.
         </p>
         <ul className="party-grid">
           {PARTIES.map((party) => {
@@ -240,7 +240,7 @@ export function SetupScreen({
                 <button
                   type="button"
                   className={`party-card ${selected ? 'selected' : ''}`}
-                  style={{ borderTopColor: party.colour }}
+                  style={{ borderTopColor: colourOf(party.id) }}
                   disabled={!canPlay(party.id)}
                   aria-pressed={selected}
                   onClick={() => setPlayerId(party.id)}
@@ -272,8 +272,11 @@ export function SetupScreen({
         </ul>
         <div className="start-row">
           <label className="check">
-            <input type="checkbox" checked={short} onChange={() => setShort(!short)} />
-            <span>Short game ({SHORT_DAYS} days of talks instead of {DEFAULT_DAYS})</span>
+            <input type="checkbox" checked={short} onChange={() => setDays(short ? DEFAULT_DAYS : SHORT_DAYS)} />
+            <span>
+              Short game ({SHORT_DAYS} days of talks instead of {DEFAULT_DAYS})
+              {!short && days !== DEFAULT_DAYS && `. This setup uses ${days} days`}
+            </span>
           </label>
           <fieldset className="rules-picker">
             <legend>
@@ -288,11 +291,11 @@ export function SetupScreen({
               </label>
             ))}
             <label className="check">
-              <input type="checkbox" disabled={rules !== '1.2'} checked={rules === '1.2' && challenges} onChange={() => setChallenges(!challenges)} />
+              <input type="checkbox" disabled={!leadership} checked={leadership && challenges} onChange={() => setChallenges(!challenges)} />
               <span>
                 Leadership challenges: if your voters stay unhappy, your caucus warns you, then may vote you out{' '}
                 <Explain topic="leadership" label="leadership challenges" />
-                {rules !== '1.2' && <span className="muted small"> (v1.2 rules only)</span>}
+                {!leadership && <span className="muted small"> (not in the v1.1 rules)</span>}
               </span>
             </label>
           </fieldset>
@@ -316,6 +319,8 @@ export function SetupScreen({
                 : 'Other parties accept a little less, trust you a little more, and the rival bloc starts later. Shown on your result.'}
             </span>
           </label>
+        </div>
+        <div className="start-bar">
           <button
             type="button"
             className="primary"
@@ -332,7 +337,7 @@ export function SetupScreen({
                 startedAt: Date.now(),
                 days,
                 rules,
-                challenges: rules === '1.2' && challenges,
+                challenges: leadership && challenges,
                 turnout: isDefaultTurnout(turnout) ? null : turnout,
                 ease,
                 // Still the daily game only if nothing was changed.
@@ -342,7 +347,7 @@ export function SetupScreen({
                   known.variance === variance &&
                   known.scenarioId === scenarioId &&
                   known.playerId === playerId &&
-                  !short &&
+                  days === DEFAULT_DAYS &&
                   rules === LATEST_RULES &&
                   challenges &&
                   ease === 0 &&

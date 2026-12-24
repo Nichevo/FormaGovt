@@ -26,6 +26,7 @@ import {
   ABSTAIN_POLICY_LIMIT,
 } from './negotiation';
 import { createRng } from './random';
+import { oppositesOf } from './links';
 import { rulesFor, type Rules, type RulesVersion } from './rules';
 import { REVOLT_BELOW, voterMood, type VoterMood } from './voters';
 
@@ -206,6 +207,11 @@ export function rulesOf(state: Pick<GameState, 'rules'>): Rules {
   return rulesFor(state.rules);
 }
 
+/** The budget of a programme under this game's rules. */
+export function budgetOf(state: Pick<GameState, 'rules'>, programme: Policy[], parties: Party[] = []): Budget {
+  return budgetFor(programme, parties, rulesOf(state).repairs);
+}
+
 /**
  * single-party: a majority alone. majority-coalition: cabinet parties hold a
  * majority. minority: cabinet is short of a majority and relies on confidence
@@ -217,6 +223,8 @@ export type GovType = 'single-party' | 'majority-coalition' | 'minority' | 'gran
 
 /** At the deadline, a bloc this close to a majority, and ahead of the rival, can try to govern alone. */
 export const FRAGILE_MARGIN = 5;
+/** v1.3: the most a fragile minority can score, however good its deals look. */
+export const FRAGILE_SCORE_CAP = 60;
 
 export type PressSpin = 'wins' | 'partner' | 'stability';
 
@@ -300,7 +308,7 @@ export function createGame({
     reopens: [],
     news: [],
     ...(rules && rules !== '1.1' ? { rules } : {}),
-    ...(rules === '1.2' && leadershipChallenges ? { leadershipChallenges: true } : {}),
+    ...(rulesFor(rules).caucusFloor && leadershipChallenges ? { leadershipChallenges: true } : {}),
     ...(ease > 0 ? { ease } : {}),
   };
   // A party that already holds a majority on its own wins straight away.
@@ -470,8 +478,9 @@ export function isPivotal(state: GameState, partyId: string, bloc: 'player' | 'r
   if (bloc === 'rival' && rivalSeats(state) === 0) return false;
   const have = blocSeats(state, bloc);
   if (have >= state.majority) return false;
+  const courtable = (p: PartnerState) => p.status === 'open' || (bloc === 'rival' && canJoinRival(state, p));
   const pool = Object.entries(state.partners)
-    .filter(([id, p]) => id !== state.rivalId && (p.status === 'open' || id === partyId))
+    .filter(([id, p]) => id !== state.rivalId && (courtable(p) || id === partyId))
     .reduce((s, [id]) => s + (state.seats[id] ?? 0), 0);
   const potential = have + pool;
   return potential >= state.majority && potential - (state.seats[partyId] ?? 0) < state.majority;
@@ -547,7 +556,7 @@ export function contextFor(state: GameState, parties: Party[], offer: Offer): Ne
     trust: current.trust,
     pressure: pressureFor(state, parties, partner.id),
     otherAgreed,
-    budget: budgetFor([...otherAgreed, ...offerPolicies(offer, player, partner)], parties),
+    budget: budgetOf(state, [...otherAgreed, ...offerPolicies(offer, player, partner)], parties),
     takenPortfolios: [...taken.keys()],
     seats: { partner: state.seats[partner.id] ?? 0, coalition: coalitionSeatsWith(state, partner.id) },
     leverage: current.status === 'open' || current.status === 'rival-signing' ? leverageFor(state, partner.id, parties) : 0,
@@ -610,7 +619,46 @@ export function canSetAside(state: GameState): boolean {
   return rulesOf(state).agreeToDisagree && pressureOn(state.day, state.days) >= 0.5;
 }
 
-/** Strips what the rules do not allow from an offer: lesser commitments past the limit, an early set-aside. */
+/** Policy ids an offer would put in force: set-aside policies and lesser commitments change nothing. */
+function enactedIds(offer: Offer): string[] {
+  return [...offer.partnerPolicyIds, ...offer.playerPolicyIds].filter((id) => !offer.setAsideIds?.includes(id) && !offer.commitments?.[id]);
+}
+
+export interface OppositePair {
+  /** The policy in this offer. */
+  id: string;
+  /** The opposite it clashes with. */
+  withId: string;
+  /** The partner whose deal already holds the opposite; absent when both are in this offer. */
+  partnerId?: string;
+}
+
+/** v1.3: policies in an offer that contradict each other, or something agreed with another partner. */
+export function oppositesIn(state: GameState, offer: Offer): OppositePair[] {
+  if (!rulesOf(state).repairs) return [];
+  const mine = enactedIds(offer);
+  const found: OppositePair[] = [];
+  mine.forEach((id, i) => {
+    for (const withId of oppositesOf(id)) if (mine.indexOf(withId) > i) found.push({ id, withId });
+  });
+  for (const [partnerId, p] of Object.entries(state.partners)) {
+    if (partnerId === offer.partnerId || !inGovernment(p)) continue;
+    // A change still in sign-off may fail, so the signed version counts too.
+    const agreed = new Set([p.deal, p.pendingDeal].flatMap((d) => (d ? enactedIds(d) : [])));
+    for (const id of mine) for (const withId of oppositesOf(id)) if (agreed.has(withId)) found.push({ id, withId, partnerId });
+  }
+  return found;
+}
+
+/** Leaves out the policies that cannot stand: your own in a clash within the offer, whichever is new otherwise. */
+function withoutOpposites(state: GameState, offer: Offer): Offer {
+  const out = new Set(oppositesIn(state, offer).map((c) => (c.partnerId || offer.playerPolicyIds.includes(c.id) ? c.id : c.withId)));
+  if (out.size === 0) return offer;
+  const keep = (id: string) => !out.has(id);
+  return { ...offer, partnerPolicyIds: offer.partnerPolicyIds.filter(keep), playerPolicyIds: offer.playerPolicyIds.filter(keep) };
+}
+
+/** Strips what the rules do not allow from an offer: lesser commitments past the limit, an early set-aside, opposites. */
 export function allowedOffer(state: GameState, offer: Offer): Offer {
   const rules = rulesOf(state);
   const { commitments, setAsideIds, ...rest } = offer;
@@ -626,7 +674,7 @@ export function allowedOffer(state: GameState, offer: Offer): Offer {
     if (kept.length) out.commitments = Object.fromEntries(kept);
   }
   if (canSetAside(state) && setAsideIds?.length) out.setAsideIds = setAsideIds.slice(0, 1);
-  return out;
+  return withoutOpposites(state, out);
 }
 
 /** Can the player send an offer to this partner now? */
@@ -759,6 +807,12 @@ export function makeOffer(state: GameState, parties: Party[], offer: Offer): Gam
   // A party whose leader decides on the spot signs the same day.
   const signedToday = processSignOffs(after, parties, state.day);
   if (days === 0) return settle(recordDay({ ...signedToday, quickOffers: (state.quickOffers ?? 0) + 1 }, parties), parties);
+  if (rulesOf(state).repairs) {
+    // Each day ends on its own: talks stop as soon as a government forms, after any caucus vote.
+    let r = settle(endDay(signedToday, parties), parties);
+    if (days === 2 && r.outcome === 'playing') r = settle(endDay(r, parties), parties);
+    return r;
+  }
   let g = endDay(signedToday, parties);
   if (days === 2 && g.outcome === 'playing') g = checkOutcome(endDay(settle(g, parties), parties));
   return settle(g, parties);
@@ -780,13 +834,18 @@ export function clashesFor(
 ): { severity: 'red-line' | 'opposes'; policies: Policy[] } | null {
   const p = state.partners[partnerId]!;
   const party = parties.find((x) => x.id === partnerId)!;
+  const arrangement = liveDeal(p)?.arrangement;
+  const supportOnly = rulesOf(state).repairs && !!arrangement && arrangement !== 'coalition';
+  // v1.3: a party that only abstains answers for its own policies, not the programme.
+  if (supportOnly && arrangement === 'abstain') return null;
   const own = new Set(party.policies.map((pol) => pol.id));
   const known = new Set(p.agreedWith ?? []);
   const others = programme.filter((pol) => !own.has(pol.id));
-  const red = others.filter((pol) => reactionTo(party, pol) === -2);
+  // v1.3: a confidence and supply partner votes against these rather than leaving.
+  const red = supportOnly ? [] : others.filter((pol) => reactionTo(party, pol) === -2);
   if (red.length > 0) return { severity: 'red-line', policies: red };
   const opposed = others.filter(
-    (pol) => !known.has(pol.id) && reactionTo(party, pol) === -1 && concernFor(party, pol) >= 0.35,
+    (pol) => !known.has(pol.id) && (reactionTo(party, pol) === -1 || (supportOnly && reactionTo(party, pol) === -2)) && concernFor(party, pol) >= 0.35,
   );
   return opposed.length > 0 ? { severity: 'opposes', policies: opposed } : null;
 }
@@ -802,9 +861,12 @@ function reviewPartners(state: GameState, parties: Party[]): GameState {
   const programme = agreedPolicies(state, parties);
   for (const [id, p] of Object.entries(partners)) {
     if (!inGovernment(p) || !p.agreedWith) continue;
-    if (p.unsettled?.severity === 'request') continue;
+    const request = p.unsettled?.severity === 'request';
+    if (request && !rulesOf(state).repairs) continue;
     const clash = clashesFor(state, parties, programme, id);
-    if (p.unsettled) {
+    // v1.3: a red line crossed since matters more than the change it asked for.
+    if (request && clash?.severity !== 'red-line') continue;
+    if (p.unsettled && !request) {
       const stillThere = clash && clash.policies.some((pol) => p.unsettled!.policyIds.includes(pol.id));
       if (!stillThere) {
         partners[id] = { ...p, unsettled: undefined, agreedWith: programme.map((pol) => pol.id) };
@@ -1006,11 +1068,13 @@ function recordDay(state: GameState, parties: Party[]): GameState {
     playerSeats: seatsAgreed(state),
     rivalSeats: rivalSeats(state),
     mood: moodOf(state, parties).mood,
-    balance: budgetFor(programmeOf(state, parties)).balance,
+    balance: budgetOf(state, programmeOf(state, parties)).balance,
     pressure: Math.round(pressureFor(state, parties) * 100),
   };
   const previous = state.history.filter((h) => h.day < day).at(-1);
-  const news = previous ? [...state.news, ...newsFor(state, parties, previous, point)] : state.news;
+  // Quick offers record the same day again, so a headline already out is not repeated.
+  const isNew = (n: NewsItem) => !state.news.some((o) => o.day === n.day && o.text === n.text);
+  const news = previous ? [...state.news, ...newsFor(state, parties, previous, point).filter(isNew)] : state.news;
   return { ...state, news, history: [...state.history.filter((h) => h.day !== day), point] };
 }
 
@@ -1039,6 +1103,11 @@ function newsFor(state: GameState, parties: Party[], before: DayPoint, now: DayP
   return items.map((text) => ({ day: now.day, text }));
 }
 
+/** Whether the rival bloc can court this party: open, or in v1.3 one that fell out with the player. */
+function canJoinRival(state: GameState, p: PartnerState): boolean {
+  return p.status === 'open' || (rulesOf(state).repairs && (p.status === 'walked' || p.status === 'rejected'));
+}
+
 /**
  * The rival bloc's turn at the end of each day from day 3: it makes one offer to the open
  * party it fits best, conceding a little more each time it is turned down. It avoids
@@ -1055,7 +1124,7 @@ function rivalMove(state: GameState, parties: Party[]): GameState {
     .filter(([, p]) => p.status === 'rival' || p.status === 'rival-signing')
     .map(([id]) => parties.find((x) => x.id === id)!);
   const candidates = Object.entries(state.partners)
-    .filter(([id, p]) => id !== rival.id && p.status === 'open' && !p.rivalBlocked)
+    .filter(([id, p]) => id !== rival.id && canJoinRival(state, p) && !p.rivalBlocked)
     .map(([id, p]) => ({ id, p, party: parties.find((x) => x.id === id)! }))
     // Only late in talks does the rival look to a party from the other side.
     .filter(({ party }) => isLikelyPartner(party, rival) || pressureOn(state.day, state.days) >= 0.6)
@@ -1082,7 +1151,7 @@ function rivalMove(state: GameState, parties: Party[]): GameState {
       trust,
       pressure: pressureFor(state, parties, party.id),
       otherAgreed,
-      budget: budgetFor([...otherAgreed, ...offerPolicies(offer, rival, party)], parties),
+      budget: budgetOf(state, [...otherAgreed, ...offerPolicies(offer, rival, party)], parties),
       seats: { partner: state.seats[party.id] ?? 0, coalition },
       leverage: leverageFor(state, party.id, parties),
       currentPartners: rivalPartners,
@@ -1093,6 +1162,7 @@ function rivalMove(state: GameState, parties: Party[]): GameState {
     const partners = { ...state.partners };
     if (response.kind === 'accept') {
       next.status = 'rival-signing';
+      next.deal = undefined;
       next.rivalDeal = { offer, response, day: state.day };
       next.rivalRatifyOnDay = state.day + party.ratification.days;
       log.push({ day: state.day, partnerId: party.id, kind: 'rival-signing', otherId: rival.id, offer, response });
@@ -1264,11 +1334,13 @@ function settle(state: GameState, parties: Party[]): GameState {
 
 function checkOutcome(state: GameState): GameState {
   if (state.outcome !== 'playing') return state;
-  if (seatsSecured(state) >= state.majority) return { ...state, outcome: 'won', govType: govTypeOf(state) };
+  if (seatsSecured(state) >= state.majority) return { ...state, outcome: 'won', govType: govTypeOf(state), day: Math.min(state.day, state.days) };
   if (rivalSeats(state) >= state.majority) return { ...state, outcome: 'lost', lostTo: 'rival', day: Math.min(state.day, state.days) };
   if (state.day > state.days) {
     const secured = seatsSecured(state);
-    if (secured >= state.majority - FRAGILE_MARGIN && secured > rivalSeats(state)) {
+    // v1.3: governing vote by vote still takes a signed deal with someone.
+    const backed = !rulesOf(state).repairs || dealPartners(state, false).length > 0;
+    if (backed && secured >= state.majority - FRAGILE_MARGIN && secured > rivalSeats(state)) {
       return { ...state, outcome: 'won', govType: 'fragile-minority', day: state.days };
     }
     return { ...state, outcome: 'lost', lostTo: 'deadline', day: state.days };
@@ -1279,7 +1351,8 @@ function checkOutcome(state: GameState): GameState {
 function govTypeOf(state: GameState): GovType {
   const signed = Object.entries(state.partners).filter(([, p]) => p.status === 'signed');
   if (signed.length === 0) return 'single-party';
-  const ids = new Set([state.playerId, ...signed.map(([id]) => id)]);
+  // Both big parties in cabinet; one only backing the other from outside is a minority government.
+  const ids = new Set([state.playerId, ...signed.filter(([, p]) => p.deal?.arrangement === 'coalition').map(([id]) => id)]);
   if (ids.has('national') && ids.has('labour')) return 'grand-coalition';
   const cabinetSeats = signed
     .filter(([, p]) => p.deal?.arrangement === 'coalition')
@@ -1329,9 +1402,11 @@ export function pressSpin(state: GameState): number {
 
 /** Cabinet roles given to partners against a seat-proportional share. */
 export function cabinetBalance(state: GameState, includeRatifying = true): { given: number; fair: number } {
-  const deals = dealPartners(state, includeRatifying).filter(([, p]) => liveDeal(p)?.arrangement === 'coalition');
+  // v1.3: the final cabinet counts signed deals only, not a change still in sign-off.
+  const dealOf = (p: PartnerState) => (includeRatifying || !rulesOf(state).repairs ? liveDeal(p) : p.deal);
+  const deals = dealPartners(state, includeRatifying).filter(([, p]) => dealOf(p)?.arrangement === 'coalition');
   const total = deals.reduce((s, [id]) => s + (state.seats[id] ?? 0), state.seats[state.playerId] ?? 0);
-  const given = deals.reduce((s, [, p]) => s + (liveDeal(p)?.portfolios.length ?? 0), 0);
+  const given = deals.reduce((s, [, p]) => s + (dealOf(p)?.portfolios.length ?? 0), 0);
   const fair = deals.reduce((s, [id]) => s + Math.round(((state.seats[id] ?? 0) / total) * (PORTFOLIO_COUNT + 1)), 0);
   return { given, fair };
 }
@@ -1458,7 +1533,8 @@ export function summarise(state: GameState, parties: Party[]): GameSummary {
     0,
     Math.round((seatWeight / seatTotal) * 100 * (state.govType === 'fragile-minority' ? 0.2 : 1)) - 15 * unsettled,
   );
-  const score = Math.round(0.6 * policyScore + 0.3 * mood.mood + 0.1 * stability);
+  const full = Math.round(0.6 * policyScore + 0.3 * mood.mood + 0.1 * stability);
+  const score = rulesOf(state).repairs && state.govType === 'fragile-minority' ? Math.min(FRAGILE_SCORE_CAP, full) : full;
   return { won, lost, policyScore, mood, stability, score, partners: signed.map(([id]) => id) };
 }
 
@@ -1525,7 +1601,7 @@ export function hintFor(state: GameState, parties: Party[], offer: Offer): Negot
 export function previewDeal(state: GameState, parties: Party[], offer: Offer): DealPreview {
   const current = state.partners[offer.partnerId];
   if (!current) {
-    return { budget: budgetFor(programmeOf(state, parties), parties), mood: moodOf(state, parties), unsettles: [], budgetProblem: null };
+    return { budget: budgetOf(state, programmeOf(state, parties), parties), mood: moodOf(state, parties), unsettles: [], budgetProblem: null };
   }
   const renegotiating = inGovernment(current);
   const trial: GameState = {
@@ -1545,7 +1621,7 @@ export function previewDeal(state: GameState, parties: Party[], offer: Offer): D
       return clash ? [{ partnerId: id, ...clash }] : [];
     });
   const partner = parties.find((p) => p.id === offer.partnerId)!;
-  const budget = budgetFor(programmeOf(trial, parties), parties);
+  const budget = budgetOf(state, programmeOf(trial, parties), parties);
   let cabinet: DealPreview['cabinet'];
   if (offer.arrangement === 'coalition') {
     const e = expectedCabinet(partner, state.seats[partner.id] ?? 0, coalitionSeatsWith(state, partner.id));
@@ -1574,11 +1650,21 @@ export function lastResponse(state: GameState, partnerId: string): OfferResponse
     ?.response;
 }
 
-/** Every version of each deal the player agreed, oldest first. */
+/** Seats that vote for the government, those that abstain, and the votes it needs with them out. */
+export function confidenceVote(state: GameState): { votes: number; abstaining: number; needed: number } {
+  const signed = dealPartners(state, false);
+  const sum = (abstain: boolean) =>
+    signed.filter(([, p]) => (p.deal?.arrangement === 'abstain') === abstain).reduce((s, [id]) => s + (state.seats[id] ?? 0), 0);
+  const abstaining = sum(true);
+  return { votes: (state.seats[state.playerId] ?? 0) + sum(false), abstaining, needed: state.majority - abstainCredit(state, abstaining) };
+}
+
+/** Every version of each deal the player agreed and its members did not vote down, oldest first. */
 export function dealVersions(state: GameState): Record<string, Offer[]> {
   const versions: Record<string, Offer[]> = {};
   for (const entry of state.log) {
     if (entry.kind === 'accept' && entry.offer) versions[entry.partnerId] = [...(versions[entry.partnerId] ?? []), entry.offer];
+    if (entry.kind === 'rejected') versions[entry.partnerId] = (versions[entry.partnerId] ?? []).slice(0, -1);
   }
   return versions;
 }
