@@ -11,7 +11,7 @@ import {
   type Arrangement,
   type Offer,
 } from './negotiation';
-import type { RulesVersion } from './rules';
+import { rulesFor, type RulesVersion } from './rules';
 import { REVOLT_BELOW } from './voters';
 
 /**
@@ -206,7 +206,7 @@ function openings(state: GameState, player: Party, partner: Party, arrangement: 
  */
 export function searchPair(player: Party, partner: Party, parties: Party[], setup: SimSetup): PairDeal | null {
   const days = setup.days ?? 21;
-  const v12 = setup.rules === '1.2';
+  const v12 = rulesFor(setup.rules).softCommitments;
   let best: PairDeal | null = null;
   for (const day of [1, Math.ceil(days / 2) + 1, days]) {
     const fresh = createGame({ player, parties, ...setup, seed: 1 });

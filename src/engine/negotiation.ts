@@ -65,12 +65,12 @@ export const PORTFOLIOS = [
 export type PortfolioId = (typeof PORTFOLIOS)[number]['id'];
 
 /** The most experienced person in the party with a skill the portfolio needs, if any. */
-export function bestPersonFor(party: Party, portfolioId: PortfolioId): Person | undefined {
+export function bestPersonFor(party: Party, portfolioId: PortfolioId, exceptId?: string): Person | undefined {
   const skills: readonly string[] = PORTFOLIOS.find((p) => p.id === portfolioId)!.skills;
   // The closest skill match wins (Finance prefers a finance skill over economics), then experience.
   const matchRank = (person: Person) => Math.min(...person.skills.map((s) => (skills.includes(s) ? skills.indexOf(s) : 99)));
   return party.people
-    .filter((person) => matchRank(person) < 99)
+    .filter((person) => matchRank(person) < 99 && person.id !== exceptId)
     .sort((a, b) => matchRank(a) - matchRank(b) || b.experience - a.experience)[0];
 }
 
@@ -269,7 +269,7 @@ function withChange(offer: Offer, fix: BudgetFix): Offer {
 export function budgetFixFor(offer: Offer, ctx: NegotiationContext, problem: BudgetProblem): BudgetFixPlan {
   const { partner, player } = ctx;
   const own = new Set(partner.policies.map((p) => p.id));
-  const overFor = (o: Offer) => budgetProblemFor(partner, budgetFor([...(ctx.otherAgreed ?? []), ...offerPolicies(o, player, partner)]))?.over ?? 0;
+  const overFor = (o: Offer) => budgetProblemFor(partner, budgetFor([...(ctx.otherAgreed ?? []), ...offerPolicies(o, player, partner)], [], ctx.rules?.repairs))?.over ?? 0;
   const items: BudgetFix[] = [];
   let current = offer;
   let over = problem.over;
@@ -418,11 +418,22 @@ export function scoreOffer(offer: Offer, ctx: NegotiationContext): number {
  */
 function scoreAbstention(offer: Offer, ctx: NegotiationContext): number {
   const { partner, player } = ctx;
+  const repairs = !!ctx.rules?.repairs;
   const soft = offer.commitments ?? {};
   const ownTotal = partner.policies.reduce((s, p) => s + p.weight, 0);
   const own = partner.policies
-    .filter((p) => offer.partnerPolicyIds.includes(p.id))
-    .reduce((s, p) => s + p.weight * (soft[p.id] ? COMMITMENT_VALUE[soft[p.id]!] : 1), 0);
+    .filter((p) => offer.partnerPolicyIds.includes(p.id) && !(repairs && offer.setAsideIds?.includes(p.id)))
+    .reduce(
+      (s, p) =>
+        s +
+        p.weight *
+          (soft[p.id]
+            ? COMMITMENT_VALUE[soft[p.id]!]
+            : repairs && offer.compromisePolicyIds?.includes(p.id) && canCompromise(p)
+              ? COMPROMISE_VALUE
+              : 1),
+      0,
+    );
   let utility = own / ownTotal + 0.15 * ((ctx.trust - 50) / 50);
   for (const policy of offerPolicies(offer, player, partner).filter((p) => offer.playerPolicyIds.includes(p.id))) {
     const r = reactionTo(partner, policy);
@@ -555,7 +566,7 @@ export function evaluateOffer(offer: Offer, ctx: NegotiationContext): OfferRespo
   const asked = askedPolicies(offer, ctx);
   // v1.2: in confidence and supply it votes against your policy rather than walking out.
   const caseByCase = isCaseByCase(offer, ctx);
-  const redLines = asked.filter((p) => reactionTo(partner, p) === -2 && !(caseByCase && offer.playerPolicyIds.includes(p.id)));
+  const redLines = asked.filter((p) => reactionTo(partner, p) === -2 && !(caseByCase && (ctx.rules?.repairs || offer.playerPolicyIds.includes(p.id))));
   const utility = scoreOffer(offer, ctx);
   const threshold = acceptanceThreshold(ctx, offer.arrangement);
   const compromised = new Set(offer.compromisePolicyIds ?? []);
@@ -633,6 +644,12 @@ export function evaluateOffer(offer: Offer, ctx: NegotiationContext): OfferRespo
       const any = eligiblePortfolios(partner).find(free);
       if (any) return { kind: 'counter', ...base, cabinet, counter: { addPortfolio: any } };
     }
+  }
+
+  // v1.3: no party joins cabinet without a seat at the table.
+  if (ctx.rules?.repairs && offer.arrangement === 'coalition' && offer.portfolios.length === 0) {
+    const any = eligiblePortfolios(partner).find((id) => !(ctx.takenPortfolios ?? []).includes(id));
+    if (any) return { kind: 'counter', ...base, cabinet, counter: { addPortfolio: any } };
   }
 
   if (utility >= threshold && partnerMood !== undefined && partnerMood < CAUCUS_FLOOR) {

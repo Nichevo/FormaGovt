@@ -1,3 +1,4 @@
+import { colourOf } from './colours';
 import { PARTIES } from '../data/parties';
 import type { Party, Policy } from '../data/schema';
 import { COMFORT_RADIUS, compassPoint, drift } from '../engine/compass';
@@ -50,18 +51,18 @@ export function DriftCompass({ player, programme }: { player: Party; programme: 
           const pt = compassPoint(p.policies);
           return (
             <g key={p.id}>
-              <circle cx={px(pt)} cy={py(pt)} r={4} fill={p.colour} opacity={0.5} />
+              <circle cx={px(pt)} cy={py(pt)} r={4} fill={colourOf(p.id)} opacity={0.5} />
               <text className="axis" x={px(pt) + 6} y={py(pt) + 3}>
                 {p.shortName}
               </text>
             </g>
           );
         })}
-        <circle className="comfort" cx={px(from)} cy={py(from)} r={r} stroke={player.colour} />
+        <circle className="comfort" cx={px(from)} cy={py(from)} r={r} stroke={colourOf(player.id)} />
         {distance >= 0.05 && (
           <line className="drift" x1={px(from)} y1={py(from)} x2={px(to)} y2={py(to)} markerEnd="url(#arrow)" />
         )}
-        <circle cx={px(from)} cy={py(from)} r={5} fill={player.colour} />
+        <circle cx={px(from)} cy={py(from)} r={5} fill={colourOf(player.id)} />
         <text className="label" x={px(from) + 7} y={py(from) - 6}>
           Campaign
         </text>

@@ -16,18 +16,15 @@ export function WhatsNew() {
     <section className="panel whats-new" aria-label="What's new">
       <h2>What's new in v{LATEST_RULES}</h2>
       <ul>
-        <li>Select all, "all I can accept" and clear buttons on both policy lists, plus filters.</li>
-        <li>Other parties guard their own voters: they will not sign a deal their voters would hate.</li>
-        <li>Small parties soften their bottom lines as talks go on.</li>
-        <li>Agree to a policy as a select committee referral or a members' bill, worth less than putting it in the deal.</li>
-        <li>Agree to disagree: set one policy aside in a deal, from the middle of talks.</li>
-        <li>Optional leadership challenges: keep your own voters happy or your caucus may replace you.</li>
-        <li>A negotiator's hint, folded away above the Send button.</li>
-        <li>A new arrangement: a party can agree to abstain on confidence votes, lowering the majority you need.</li>
-        <li>"Who votes?": change enrolment and turnout by age and see how the seats would shift.</li>
-        <li>Thirteen policies from the campaign, including Te Pāti Māori's Te Tiriti bottom line.</li>
+        <li>Your game is saved as you play. Close the page and pick it up again from the start screen.</li>
+        <li>You need at least one signed deal to form a government short of a majority. Waiting it out no longer wins.</li>
+        <li>A government can no longer promise two opposite policies, such as a new wealth tax and no new taxes.</li>
+        <li>Parties backing you on confidence only no longer walk out over a red line. They vote against it instead.</li>
+        <li>A party that walks away from you can now sign with the rival bloc.</li>
+        <li>Replaying a past game keeps the length of its talks.</li>
+        <li>Mark Mitchell is now National's deputy leader.</li>
       </ul>
-      <p className="muted small">Prefer the old rules? Pick "v1.1 (classic)" under Rules before you start. Shared links keep the rules they were made with.</p>
+      <p className="muted small">Prefer the old rules? Pick v1.2 or v1.1 under Rules before you start. Shared links keep the rules they were made with.</p>
       <button type="button" className="primary" onClick={close}>
         Got it
       </button>

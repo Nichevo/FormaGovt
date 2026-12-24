@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { VERSION_LABEL } from '../version';
 
 export const DISCLAIMER =
@@ -17,6 +17,11 @@ function readAccepted(): boolean {
 /** Shown on first launch until the player taps "I understand". */
 export function Disclaimer() {
   const [accepted, setAccepted] = useState(readAccepted);
+  const dialog = useRef<HTMLDialogElement>(null);
+  // A modal dialog takes the focus and keeps it until the notice is accepted.
+  useEffect(() => {
+    if (!accepted && !dialog.current?.open) dialog.current?.showModal();
+  }, [accepted]);
   if (accepted) return null;
   const accept = () => {
     try {
@@ -27,15 +32,13 @@ export function Disclaimer() {
     setAccepted(true);
   };
   return (
-    <div className="disclaimer-overlay" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
-      <div className="disclaimer-card">
-        <h2 id="disclaimer-title">This is a game</h2>
-        <p>{DISCLAIMER}</p>
-        <button type="button" onClick={accept}>
-          I understand
-        </button>
-      </div>
-    </div>
+    <dialog ref={dialog} className="disclaimer-card" aria-labelledby="disclaimer-title" onCancel={(e) => e.preventDefault()}>
+      <h2 id="disclaimer-title">This is a game</h2>
+      <p>{DISCLAIMER}</p>
+      <button type="button" className="primary" onClick={accept}>
+        I understand
+      </button>
+    </dialog>
   );
 }
 

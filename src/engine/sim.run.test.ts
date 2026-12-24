@@ -16,8 +16,10 @@ describe.runIf(process.env.SIM)('balance report', () => {
     ['v1.1 normal', '1.1', false, ['closest', 'seats']],
     ['v1.2 normal, challenges off', '1.2', false, ['closest', 'seats']],
     ['v1.2 normal, challenges on', '1.2', true, ['closest', 'seats']],
+    ['v1.3 normal, challenges on', '1.3', true, ['closest', 'seats']],
     ['v1.1 give-away', '1.1', false, ['giveaway']],
     ['v1.2 give-away, challenges on', '1.2', true, ['giveaway']],
+    ['v1.3 give-away, challenges on', '1.3', true, ['giveaway']],
     ['v1.2 padding', '1.2', false, ['padding']],
   ];
 
@@ -34,7 +36,7 @@ describe.runIf(process.env.SIM)('balance report', () => {
   }, 1_200_000);
 
   it('pairings', () => {
-    for (const rules of ['1.1', '1.2'] as RulesVersion[]) {
+    for (const rules of ['1.1', '1.2', '1.3'] as RulesVersion[]) {
       const setup: SimSetup = { ...base, rules };
       const m = pairingMatrix(PARTIES, setup);
       const ids = Object.keys(m);

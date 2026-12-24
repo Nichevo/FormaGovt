@@ -1,3 +1,4 @@
+import { colourOf } from './colours';
 import { useState } from 'react';
 import { PARTIES, PARTY_BY_ID } from '../data/parties';
 import type { SeatResult } from '../engine/seats';
@@ -14,6 +15,8 @@ import {
 import { Explain } from './Explain';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en-NZ');
+/** To the nearest thousand: the age bands are scaled estimates. */
+const roughly = (n: number) => fmt(Math.round(n / 1000) * 1000);
 const signed = (n: number, digits = 0) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n).toFixed(digits)}`;
 
 /** "Who votes?": a population pyramid with enrolment and turnout the player can change. */
@@ -23,7 +26,6 @@ export function WhoVotes({
   partyVote,
   before,
   after,
-  locked,
 }: {
   value: TurnoutSettings;
   /** The scenario's party vote before any turnout change. */
@@ -33,8 +35,6 @@ export function WhoVotes({
   before: SeatResult;
   /** Seats with the changes. */
   after: SeatResult;
-  /** Today's challenge plays everyone the same result. */
-  locked?: boolean;
 }) {
   const groups = groupsUnder(value);
   const widest = Math.max(...groups.map((g) => g.group.eligible));
@@ -42,25 +42,22 @@ export function WhoVotes({
   const extra = voters - groups.reduce((s, g) => s + g.baseVoters, 0);
   const unenrolled = groups.reduce((s, g) => s + g.unenrolled, 0);
   const changed = !isDefaultTurnout(value);
+  const [open, setOpen] = useState(changed);
   const mode = typeof value.newVoters === 'object' ? 'party' : value.newVoters;
   const lean = typeof value.newVoters === 'object' ? value.newVoters : { party: 'greens', share: 0.5 };
   const setBand = (key: 'enrol' | 'turnout', i: number, v: number) =>
     onChange({ ...value, [key]: value[key].map((x, j) => (j === i ? v : x)) });
 
   return (
-    <details className="who-votes" open={changed}>
-      <summary>
-        Who votes? Change enrolment and turnout by age{changed ? ' (changed)' : ''}{' '}
-        <Explain topic="who-votes" label="who votes" />
-      </summary>
-      {locked ? (
-        <p className="muted">Today's challenge plays everyone the same result, so turnout can't be changed.</p>
-      ) : (
+    <details className="who-votes" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Who votes? Change enrolment and turnout by age{changed ? ' (changed)' : ''}</summary>
+      {open && (
         <>
           <p className="muted small">
-            {fmt(DEMOGRAPHICS.eligibleTotal)} people can vote; {fmt(DEMOGRAPHICS.eligibleTotal - DEMOGRAPHICS.enrolledTotal)} of
-            them were not enrolled on {new Date(DEMOGRAPHICS.asOf).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long' })}.
-            Each group's vote leans the way recent polls show it does, and the result matches the poll until you change something.
+            About {roughly(DEMOGRAPHICS.eligibleTotal)} people can vote; about{' '}
+            {roughly(DEMOGRAPHICS.eligibleTotal - DEMOGRAPHICS.enrolledTotal)} of them were not enrolled on {new Date(DEMOGRAPHICS.asOf).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long' })}.
+            Each group's vote leans the way recent polls show it does, and the result matches the one you chose above until you change something.{' '}
+            <Explain topic="who-votes" label="who votes" />
           </p>
           <div className="pyramids">
           <div className="pyramid" role="img" aria-label="Population by age and sex: voted, enrolled but not voting, not enrolled">
@@ -223,7 +220,7 @@ function ChangeTable({ before, after }: { before: SeatResult; after: SeatResult 
         {rows.map((r) => (
           <tr key={r.id}>
             <td>
-              <span className="swatch" style={{ background: PARTY_BY_ID[r.id]?.colour ?? '#9a9a9a' }} />
+              <span className="swatch" style={{ background: colourOf(r.id) }} />
               {PARTY_BY_ID[r.id]?.name ?? 'Others'}
             </td>
             <td>{signed(r.vote, 1)}</td>
@@ -248,7 +245,6 @@ function ChangeTable({ before, after }: { before: SeatResult; after: SeatResult 
 const PARTY_ORDER = ['greens', 'tpm', 'labour', 'opportunity', 'nzfirst', 'national', 'act', 'other'];
 const nameOf = (id: string) => PARTY_BY_ID[id]?.name ?? 'Others';
 const shortOf = (id: string) => PARTY_BY_ID[id]?.shortName ?? 'Oth';
-const colourOf = (id: string) => PARTY_BY_ID[id]?.colour ?? '#9a9a9a';
 
 /** Party vote by age and sex: the voters from the first pyramid, split by who they vote for. */
 function PartyPyramid({

@@ -8,10 +8,12 @@ export function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-export function writeJson(key: string, value: unknown): void {
+/** Returns false when storage is full or blocked: the game still works, it just forgets. */
+export function writeJson(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Storage full or blocked: the game still works, it just forgets.
+    return false;
   }
 }

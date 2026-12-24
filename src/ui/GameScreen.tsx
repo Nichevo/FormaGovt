@@ -1,5 +1,5 @@
 import { EASE_LABELS, MAX_EASE } from '../engine/ease';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARTIES, PARTY_BY_ID } from '../data/parties';
 import { ISSUE_LABELS, type Party, type Policy } from '../data/schema';
 import {
@@ -28,7 +28,6 @@ import {
   reopenTalks,
   rivalSeats,
   takenPortfolios,
-  seatsSecured,
   abstainCredit,
   abstainingSeats,
   summarise,
@@ -47,11 +46,17 @@ import {
   firmnessFor,
   hintFor,
   rulesOf,
+  allowedOffer,
+  budgetOf,
+  confidenceVote,
+  oppositesIn,
+  type LogEntry,
+  type OppositePair,
 } from '../engine/game';
 import { ABSTAIN_POLICY_LIMIT, CAUCUS_FLOOR, COMMITMENT_LABELS, MAX_SOFT_COMMITMENTS, type Commitment } from '../engine/negotiation';
 import { REVOLT_BELOW } from '../engine/voters';
 import { RULES_LABELS } from '../engine/rules';
-import { budgetFor, formatChange, formatMoney, hardestYear } from '../engine/budget';
+import { formatChange, formatMoney, hardestYear } from '../engine/budget';
 import {
   bestPersonFor,
   canCompromise,
@@ -80,6 +85,8 @@ import { ProgressGraph } from './ProgressGraph';
 import { Coach } from './Coach';
 import { DriftCompass } from './Compass';
 import { saveRecord } from './history';
+import { clearSavedGame, saveGame, type SavedGame } from './savedGame';
+import { colourOf } from './colours';
 import { unlock } from './achievementStore';
 import { ACHIEVEMENTS, earnedBy } from '../engine/achievements';
 import { ACTUAL_2026 } from '../data/actual';
@@ -108,10 +115,13 @@ function toggle<T>(list: T[], item: T): T[] {
 
 export function GameScreen({
   setup,
+  resume,
   onQuit,
   onRematch,
 }: {
   setup: GameSetup;
+  /** A saved game of this setup to carry on from. */
+  resume?: SavedGame;
   onQuit: () => void;
   onRematch: () => void;
 }) {
@@ -121,6 +131,7 @@ export function GameScreen({
     [setup.result],
   );
   const [game, setGame] = useState<GameState>(() =>
+    resume?.game ??
     createGame({
       player,
       parties: PARTIES,
@@ -134,13 +145,29 @@ export function GameScreen({
       ease: setup.ease,
     }),
   );
-  const [hintUsed, setHintUsed] = useState(false);
+  const [hintUsed, setHintUsed] = useState(resume?.hintUsed ?? false);
   const [tab, setTab] = useState<'negotiate' | 'compare' | 'budget'>('negotiate');
   const partnerIds = Object.keys(game.partners).sort((a, b) => (seats[b] ?? 0) - (seats[a] ?? 0));
-  const [selectedId, setSelectedId] = useState(partnerIds[0] ?? '');
-  const [drafts, setDrafts] = useState<Record<string, Offer>>({});
+  const [selectedId, setSelectedId] = useState(
+    // Start with the closest match, not the biggest party, which is often the main opponent.
+    () => resume?.selectedId || [...partnerIds].sort((a, b) => compatibility(player, PARTY_BY_ID[b]!) - compatibility(player, PARTY_BY_ID[a]!))[0] || '',
+  );
+  const [drafts, setDrafts] = useState<Record<string, Offer>>(resume?.drafts ?? {});
+  const [move, setMove] = useState<Move | null>(null);
+  const [kept, setKept] = useState(true);
   const [card, setCard] = useState<Policy | null>(null);
   const cardView = card && <PolicyCard key={card.id} policy={card} onClose={() => setCard(null)} />;
+
+  // Saved after every change, so a refresh or a closed tab picks up where it stopped.
+  useEffect(() => {
+    if (game.outcome === 'playing') setKept(saveGame({ setup, game, drafts, selectedId, hintUsed }));
+    else clearSavedGame();
+  }, [setup, game, drafts, selectedId, hintUsed]);
+
+  // The results replace the talks, so start them from the top.
+  useEffect(() => {
+    if (game.outcome !== 'playing') window.scrollTo(0, 0);
+  }, [game.outcome]);
 
   if (game.outcome !== 'playing') {
     return (
@@ -155,24 +182,30 @@ export function GameScreen({
   const previous = previousOffer(game, selectedId);
   const draft = drafts[selectedId] ?? (previous ? { ...previous.offer } : emptyOffer(selectedId));
   const setDraft = (offer: Offer) => setDrafts({ ...drafts, [offer.partnerId]: offer });
-  const budget = budgetFor(programmeOf(game, PARTIES), PARTIES);
+  const budget = budgetOf(game, programmeOf(game, PARTIES), PARTIES);
   const mood = moodOf(game, PARTIES);
   const preview = partner && canOffer(game.partners[partner.id]) ? previewDeal(game, PARTIES, draft) : undefined;
+  // An empty offer would show the voters' view of handing over the government for nothing.
+  const meters = tab === 'negotiate' && draft.partnerPolicyIds.length + draft.playerPolicyIds.length > 0 ? preview : undefined;
   const press = pendingPress(game);
   const rival = game.rivalId && rivalSeats(game) > 0 ? PARTY_BY_ID[game.rivalId] : undefined;
   const progress = blocProgress(game);
   const change = dailyChange(game, PARTIES);
   const playerPaths = pathsToMajority(game, PARTIES, 'player');
   const rivalPaths = pathsToMajority(game, PARTIES, 'rival');
-  const todaysNews = game.news.filter((n) => n.day === game.day);
+  // After a move that took more than a day, the news of each day in between is shown too.
+  const newsFrom = Math.min(move?.newsFrom ?? game.day, game.day);
+  const latestNews = game.news.filter((n) => n.day >= newsFrom && n.day <= game.day);
+  const hasDeal = Object.values(game.partners).some((p) => p.deal || p.pendingDeal);
 
   // Forget unsent drafts for a partner whose deal just changed, so the next one starts from it.
-  const play = (next: GameState, keep?: Offer) => {
+  const play = (next: GameState, keep?: Offer, from: Move['from'] = 'wait') => {
     const changed = Object.keys(next.partners).filter((id) => next.partners[id]!.status !== game.partners[id]!.status || next.partners[id]!.deal !== game.partners[id]!.deal);
     const nextDrafts = { ...drafts };
     for (const id of changed) delete nextDrafts[id];
     if (keep) nextDrafts[keep.partnerId] = keep;
     setDrafts(nextDrafts);
+    setMove({ from, logFrom: game.log.length, newsFrom: next.day > game.day ? game.day + 1 : (move?.newsFrom ?? game.day), partnerId: selectedId });
     setGame(next);
   };
 
@@ -211,7 +244,7 @@ export function GameScreen({
     } else if (response?.kind === 'accept') {
       keep = undefined;
     }
-    play(next, keep);
+    play(next, keep, 'offer');
   };
 
   return (
@@ -288,24 +321,25 @@ export function GameScreen({
             {rival && rivalPaths.length > 0 && <>Rival's: {rivalPaths.map((p) => p.join(' + ')).join(', or ')}.</>}
           </div>
         )}
-        {todaysNews.length > 0 && (
+        {latestNews.length > 0 && (
           <div>
-            <strong className="small">This morning</strong>
+            <strong className="small">{newsFrom < game.day ? `News since day ${newsFrom}` : 'This morning'}</strong>
             <ul className="news">
-              {todaysNews.map((n, i) => (
-                <li key={i}>{n.text}</li>
+              {latestNews.map((n, i) => (
+                <li key={i}>
+                  {newsFrom < game.day && <span className="muted">Day {n.day}: </span>}
+                  {n.text}
+                </li>
               ))}
             </ul>
           </div>
         )}
         <div className="meters">
-          <button type="button" className="meter-button" onClick={() => setTab('budget')} aria-label="Open the budget tab">
-            <BudgetMeter budget={budget} preview={tab === 'negotiate' ? preview?.budget : undefined} />
-          </button>
-          <MoodMeter mood={mood} preview={tab === 'negotiate' ? preview?.mood : undefined} />
+          <BudgetMeter budget={budget} preview={meters?.budget} onOpen={() => setTab('budget')} />
+          <MoodMeter mood={mood} started={hasDeal} preview={meters?.mood} />
         </div>
-        {preview && tab === 'negotiate' && (
-          <p className="muted small">Meters show what happens if {partner!.name} accepts the offer below. Tap the budget for the detail.</p>
+        {meters && (
+          <p className="muted small">Meters show what happens if {partner!.name} accepts the offer below. </p>
         )}
       </section>
 
@@ -355,7 +389,7 @@ export function GameScreen({
                     <button
                       type="button"
                       className={`partner ${id === selectedId ? 'selected' : ''}`}
-                      style={{ borderLeftColor: p.colour }}
+                      style={{ borderLeftColor: colourOf(p.id) }}
                       onClick={() => setSelectedId(id)}
                     >
                       <span className="partner-name">
@@ -396,6 +430,7 @@ export function GameScreen({
                 Wait for news
               </button>
             </div>
+            {move?.from === 'wait' && <WhatHappened game={game} move={move} />}
             <p className="muted small">"Wait for news" skips quiet days until something happens, up to a week.</p>
           </section>
 
@@ -408,6 +443,7 @@ export function GameScreen({
               base={previous}
               preview={preview}
               setDraft={setDraft}
+              move={move?.from === 'offer' && move.partnerId === partner.id ? move : null}
               onSend={send}
               onReset={() => {
                 const next = { ...drafts };
@@ -428,8 +464,13 @@ export function GameScreen({
       <ProgressGraph history={game.history} majority={game.majority} totalSeats={game.totalSeats} player={player} rival={rival} days={game.days} />
       <TalksLog game={game} />
       <div className="start-row">
-        <button type="button" onClick={onQuit}>
-          Quit to setup
+        <button
+          type="button"
+          onClick={() => {
+            if (kept || confirm('Leave this game? This browser is not keeping saved games, so it will be lost.')) onQuit();
+          }}
+        >
+          {kept ? 'Save and leave' : 'Quit to setup'}
         </button>
       </div>
       {cardView}
@@ -460,6 +501,43 @@ function SeatBar({
   );
 }
 
+/** The player's last move, and where the log and news stood before it. */
+interface Move {
+  from: 'offer' | 'wait';
+  partnerId: string;
+  logFrom: number;
+  newsFrom: number;
+}
+
+/** What the last move led to, shown where the player made it and brought into view. */
+function WhatHappened({ game, move }: { game: GameState; move: Move }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: 'nearest' });
+  }, [move]);
+  const entries = game.log.slice(move.logFrom);
+  return (
+    <div className="what-happened" ref={box} role="status">
+      <strong className="small">
+        {move.from === 'offer' ? 'Their reply' : 'What happened'} · now day {Math.min(game.day, game.days)} of {game.days}
+      </strong>
+      {entries.length === 0 && <p>{move.from === 'offer' ? 'Nothing changed.' : 'A quiet day: no news in the talks.'}</p>}
+      {entries.map((entry, i) => (
+        <LogLine key={i} entry={entry} />
+      ))}
+    </div>
+  );
+}
+
+function LogLine({ entry }: { entry: LogEntry }) {
+  const party = PARTY_BY_ID[entry.partnerId]!;
+  return (
+    <p>
+      <strong>{speakerFor(party)} (fictional):</strong> {lineFor(entry, party)}
+    </p>
+  );
+}
+
 interface OfferBuilderProps {
   game: GameState;
   player: Party;
@@ -468,6 +546,8 @@ interface OfferBuilderProps {
   /** The deal or offer this one starts from. */
   base: { offer: Offer; source: 'deal' | 'offer' } | null;
   preview?: DealPreview;
+  /** The offer just sent to this party, to show its reply in place. */
+  move: Move | null;
   setDraft: (offer: Offer) => void;
   onSend: () => void;
   onReset: () => void;
@@ -553,6 +633,7 @@ function OfferBuilder({
   draft,
   base,
   preview,
+  move,
   setDraft,
   onSend,
   onReset,
@@ -569,14 +650,20 @@ function OfferBuilder({
   const rules = rulesOf(game);
   const taken = takenPortfolios(game, partner.id);
   const programme = agreedPolicies(game, PARTIES, partner.id).filter((p) => !partner.policies.some((own) => own.id === p.id));
-  const programmeClashes = programme.filter((p) => reactionTo(partner, p) === -2);
+  // Only a coalition partner answers for everything. From v1.2 a support partner votes against what it
+  // cannot accept (v1.3: whoever agreed it), and a party that abstains has nothing to meet.
+  const abstaining = draft.arrangement === 'abstain';
+  const caseByCase = draft.arrangement === 'confidence-supply' && rules.csHalfCost;
+  const programmeClashes = abstaining || (caseByCase && rules.repairs) ? [] : programme.filter((p) => reactionTo(partner, p) === -2);
   const compromised = new Set(draft.compromisePolicyIds ?? []);
   const asked = player.policies.filter((p) => draft.playerPolicyIds.includes(p.id)).map((p) => (compromised.has(p.id) && canCompromise(p) ? compromiseOf(p) : p));
-  const redLines = asked.filter((p) => reactionTo(partner, p) === -2);
+  const cannotAccept = abstaining ? [] : asked.filter((p) => reactionTo(partner, p) === -2);
+  const redLines = caseByCase ? [] : cannotAccept;
   const soft = draft.commitments ?? {};
   const asideIds = draft.setAsideIds ?? [];
   const missingBottomLines = partner.policies.filter(
     (p) =>
+      !abstaining &&
       p.isBottomLine &&
       !asideIds.includes(p.id) &&
       (!draft.partnerPolicyIds.includes(p.id) || !!soft[p.id]) &&
@@ -604,6 +691,7 @@ function OfferBuilder({
     return (
       <section className="panel offer">
         <h2>{partner.name}</h2>
+        {move && <WhatHappened game={game} move={move} />}
         <p>{STATUS_LABELS[state.status]}.</p>
         {unsettledNote}
         {state.status === 'ratifying' && (
@@ -713,12 +801,22 @@ function OfferBuilder({
     const agreed = theirs
       ? partner.policies.filter((p) => p.isBottomLine || reactionTo(player, p) >= 0)
       : player.policies.filter((p) => reactionTo(partner, p) >= 0);
+    // The bulk buttons leave out anything that contradicts another deal or the other list.
+    const standing = (policies: Policy[]) => {
+      const ids = policies.map((p) => p.id);
+      const other = theirs ? draft.playerPolicyIds : draft.partnerPolicyIds;
+      const offer = theirs ? { ...draft, partnerPolicyIds: ids } : { ...draft, playerPolicyIds: ids };
+      const blocked = new Set(
+        oppositesIn(game, offer).flatMap((c) => (c.partnerId || ids.includes(c.id) ? [c.id] : [c.withId])).filter((id) => !other.includes(id)),
+      );
+      return ids.filter((id) => !blocked.has(id));
+    };
     return (
       <div className="row-buttons select-buttons">
-        <button type="button" onClick={() => set((theirs ? partner : player).policies.map((p) => p.id))}>
+        <button type="button" onClick={() => set(standing((theirs ? partner : player).policies))}>
           Select all
         </button>
-        <button type="button" onClick={() => set(agreed.map((p) => p.id))}>
+        <button type="button" onClick={() => set(standing(agreed))}>
           {theirs ? 'All I can accept + their bottom lines' : 'All they can accept'}
         </button>
         <button type="button" onClick={() => set([])}>
@@ -733,6 +831,13 @@ function OfferBuilder({
     ...player.policies.map((p) => ({ p, owner: 'Yours' })),
   ];
   const hint = hintOpen ? hintFor(game, PARTIES, draft) : null;
+  const opposites = oppositesIn(game, draft);
+  const oppositeText = ({ id, withId, partnerId }: OppositePair) =>
+    partnerId
+      ? `"${policyTitle(id)}" is the opposite of "${policyTitle(withId)}", already agreed with ${PARTY_BY_ID[partnerId]!.name}. Untick it, or reopen that deal first.`
+      : `"${policyTitle(id)}" and "${policyTitle(withId)}" are opposites. Untick one of them.`;
+  const takes = offerDays(game, allowedOffer(game, draft));
+  const signOffDay = game.day + takes + partner.ratification.days;
 
   return (
     <section className="panel offer">
@@ -914,6 +1019,7 @@ function OfferBuilder({
           <legend>
             Cabinet roles for them <Explain topic="cabinet" label="cabinet share" />
           </legend>
+          {rules.repairs && draft.portfolios.length === 0 && <p className="warnings">They want at least one cabinet role to join a coalition.</p>}
           {preview?.cabinet && (
             <p className={preview.cabinet.offered < preview.cabinet.expected ? 'warnings' : 'muted small'}>
               Cabinet: {preview.cabinet.offered} of an expected {preview.cabinet.expected}
@@ -950,6 +1056,11 @@ function OfferBuilder({
 
       {preview && (
         <ul className="preview-notes">
+          {caseByCase && cannotAccept.length > 0 && (
+            <li>
+              {partner.name} will vote against {cannotAccept.map((p) => `"${p.title}"`).join(', ')}, but still back you on confidence.
+            </li>
+          )}
           {worst && (
             <li>
               Budget over four years: {formatChange(preview.budget.totalChange)}
@@ -987,13 +1098,16 @@ function OfferBuilder({
         </ul>
       )}
 
-      {(redLines.length > 0 || programmeClashes.length > 0 || missingBottomLines.length > 0) && (
+      {(opposites.length > 0 || redLines.length > 0 || programmeClashes.length > 0 || missingBottomLines.length > 0) && (
         <ul className="warnings">
+          {opposites.map((c) => (
+            <li key={`${c.id}-${c.withId}`}>{oppositeText(c)}</li>
+          ))}
           {redLines.map((p) => (
-            <li key={p.id}>"{p.title}" crosses a {partner.name} red line.</li>
+            <li key={p.id}>"{p.title}" crosses a red line for {partner.name}.</li>
           ))}
           {programmeClashes.map((p) => (
-            <li key={p.id}>Already agreed with another party: "{p.title}" crosses a {partner.name} red line.</li>
+            <li key={p.id}>Already agreed with another party: "{p.title}" crosses a red line for {partner.name}.</li>
           ))}
           {missingBottomLines.map((p) => (
             <li key={p.id}>
@@ -1030,9 +1144,16 @@ function OfferBuilder({
         <p className="muted small">A guess from the game, not a promise. Using it is noted on your result.</p>
       </details>
 
-      <button type="button" className="primary" onClick={onSend}>
-        {renegotiating ? 'Send changes' : 'Send offer'} ({['same day', 'uses a day', 'takes 2 days'][offerDays(game, draft)]})
+      {signOffDay > game.days && !renegotiating && partner.ratification.days > 0 && (
+        <p className="warnings">
+          Even if they say yes, {partner.ratification.body.toLowerCase()} could not sign off until day {signOffDay}, after talks end on day {game.days}.
+        </p>
+      )}
+      {move && <WhatHappened game={game} move={move} />}
+      <button type="button" className="primary" onClick={onSend} disabled={opposites.length > 0}>
+        {renegotiating ? 'Send changes' : 'Send offer'} ({['same day', 'uses a day', 'takes 2 days'][takes]})
       </button>
+      {opposites.length > 0 && <p className="warnings">This offer promises opposites. {oppositeText(opposites[0]!)}</p>}
       <p className="muted small">
         Small offers or changes ({SMALL_OFFER} items or fewer) take no time, up to {QUICK_OFFERS_PER_DAY} a day. Offers of {BIG_OFFER} or more items take two days.{' '}
         <Explain topic="time" label="how long talks take" />
@@ -1064,13 +1185,11 @@ function TalksLog({ game }: { game: GameState }) {
           const p = PARTY_BY_ID[entry.partnerId]!;
           const why = entry.kind === 'rival-deal' ? whyTheySigned(game, PARTIES, entry) : null;
           return (
-            <li key={i} style={{ borderLeftColor: p.colour }}>
+            <li key={i} style={{ borderLeftColor: colourOf(p.id) }}>
               <span className="muted small">
                 Day {entry.day} · {p.name}
               </span>
-              <span>
-                <strong>{speakerFor(p)} (fictional):</strong> {lineFor(entry, p)}
-              </span>
+              <LogLine entry={entry} />
               {why && <WhyCard why={why} />}
               {entry.kind === 'poached' && (
                 <details className="why">
@@ -1166,7 +1285,8 @@ function Results({
   const player = PARTY_BY_ID[game.playerId]!;
   const partners = summary.partners.map((id) => PARTY_BY_ID[id]!);
   const programme = programmeOf(game, PARTIES, false);
-  const budget = budgetFor(programme, PARTIES);
+  const budget = budgetOf(game, programme, PARTIES);
+  const vote = confidenceVote(game);
   const won = game.outcome === 'won';
   const [shareNote, setShareNote] = useState('');
   const [fresh, setFresh] = useState<string[]>([]);
@@ -1180,6 +1300,7 @@ function Results({
       scenarioLabel: setup.scenarioLabel,
       variance: setup.variance,
       seed: setup.seed,
+      days: setup.days,
       outcome: won ? 'won' : 'lost',
       lostTo: game.lostTo,
       score: summary.score,
@@ -1214,8 +1335,11 @@ function Results({
       {won ? (
         <p>
           {player.name}
-          {partners.length > 0 ? ` with ${joinNames(partners.map((p) => p.name))}` : ' alone'} holds{' '}
-          {seatsSecured(game)} of {game.totalSeats} seats on day {Math.min(game.day, game.days)}.
+          {partners.length > 0 ? ` with ${joinNames(partners.map((p) => p.name))}` : ' alone'}{' '}
+          {game.govType === 'fragile-minority'
+            ? `holds ${vote.votes} of ${game.totalSeats} seats`
+            : `wins a confidence vote ${vote.votes} to ${game.totalSeats - vote.votes - vote.abstaining}`}
+          {vote.abstaining > 0 && `, with ${vote.abstaining} abstaining`}, on day {Math.min(game.day, game.days)}.
         </p>
       ) : (
         <p>
@@ -1344,7 +1468,7 @@ function Results({
                 <li key={c.role}>
                   <span>{c.role}</span>
                   <span>
-                    <span className="swatch" style={{ background: PARTY_BY_ID[c.partyId]!.colour }} />
+                    <span className="swatch" style={{ background: colourOf(c.partyId) }} />
                     {c.person}
                   </span>
                 </li>
@@ -1369,8 +1493,10 @@ function Results({
               hintUsed,
               ease: game.ease,
               partners: summary.partners,
-              seats: seatsSecured(game),
-              majority: game.majority,
+              fragile: game.govType === 'fragile-minority',
+              votes: vote.votes,
+              abstaining: vote.abstaining,
+              against: game.totalSeats - vote.votes - vote.abstaining,
               score: summary.score,
               scenarioLabel: setup.scenarioLabel,
             })

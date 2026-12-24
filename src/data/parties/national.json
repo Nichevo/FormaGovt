@@ -90,18 +90,30 @@
       ]
     },
     {
-      "id": "nat-willis",
-      "name": "Nicola Willis",
+      "id": "nat-mitchell",
+      "name": "Mark Mitchell",
       "role": "Deputy leader",
       "isKeyFigure": true,
+      "skills": [
+        "leadership",
+        "justice"
+      ],
+      "experience": 3,
+      "pastRoles": [
+        "Minister of Police"
+      ]
+    },
+    {
+      "id": "nat-finance",
+      "name": "National finance spokesperson",
+      "role": "Finance",
+      "isKeyFigure": false,
       "skills": [
         "finance",
         "economics"
       ],
-      "experience": 3,
-      "pastRoles": [
-        "Minister of Finance"
-      ]
+      "experience": 2,
+      "pastRoles": []
     },
     {
       "id": "nat-health",

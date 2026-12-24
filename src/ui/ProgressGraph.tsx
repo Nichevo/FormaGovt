@@ -1,3 +1,4 @@
+import { colourOf } from './colours';
 import { useState } from 'react';
 import type { Party } from '../data/schema';
 import { DEFAULT_DAYS, type DayPoint } from '../engine/game';
@@ -46,6 +47,10 @@ function LineChart({
     labelY[up] = mid - 6;
     labelY[1 - up] = mid + 6;
   }
+  // The reference line's own label moves clear of them too.
+  const refY = [0, -12, 12, -24, 24]
+    .map((d) => y(reference.value) + d)
+    .find((v) => v > PAD.top - 6 && series.every((s, i) => !s.values.length || Math.abs(v - labelY[i]!) >= 11 || x(s.values.at(-1)!.day) < PAD.left + plotW - 44));
   return (
     <figure className="chart">
       <figcaption>{title}</figcaption>
@@ -64,7 +69,7 @@ function LineChart({
           </text>
         ))}
         <line className="reference" x1={PAD.left} x2={PAD.left + plotW} y1={y(reference.value)} y2={y(reference.value)} />
-        <text className="axis" x={PAD.left + plotW + 4} y={y(reference.value) + 4}>
+        <text className="axis" x={PAD.left + plotW + 4} y={(refY ?? y(reference.value)) + 4}>
           {reference.label}
         </text>
         {hover !== null && <line className="crosshair" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} />}
@@ -122,20 +127,20 @@ export function ProgressGraph({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const point = history.find((h) => h.day === hover) ?? history.at(-1);
-  const seats: Series[] = [{ label: 'You', colour: player.colour, values: history.map((h) => ({ day: h.day, value: h.playerSeats })) }];
+  const seats: Series[] = [{ label: 'You', colour: colourOf(player.id), values: history.map((h) => ({ day: h.day, value: h.playerSeats })) }];
   if (rival) {
-    seats.push({ label: rival.shortName, colour: rival.colour, dashed: true, values: history.map((h) => ({ day: h.day, value: h.rivalSeats })) });
+    seats.push({ label: rival.shortName, colour: colourOf(rival.id), dashed: true, values: history.map((h) => ({ day: h.day, value: h.rivalSeats })) });
   }
   return (
     <section className="panel progress">
       <h2>How it is going</h2>
       <ul className="legend">
         <li>
-          <span className="legend-line" style={{ borderColor: player.colour }} /> Your bloc ({player.name})
+          <span className="legend-line" style={{ borderColor: colourOf(player.id) }} /> Your bloc ({player.name})
         </li>
         {rival && (
           <li>
-            <span className="legend-line dashed" style={{ borderColor: rival.colour }} /> Rival bloc ({rival.name})
+            <span className="legend-line dashed" style={{ borderColor: colourOf(rival.id) }} /> Rival bloc ({rival.name})
           </li>
         )}
       </ul>
@@ -151,7 +156,7 @@ export function ProgressGraph({
         />
         <LineChart
           title="Your voters' mood"
-          series={[{ label: 'Mood', colour: player.colour, values: history.map((h) => ({ day: h.day, value: h.mood })) }]}
+          series={[{ label: 'Mood', colour: colourOf(player.id), values: history.map((h) => ({ day: h.day, value: h.mood })) }]}
           max={100}
           reference={{ value: REVOLT_BELOW, label: 'Revolt' }}
           hover={hover}

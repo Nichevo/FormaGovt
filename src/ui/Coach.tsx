@@ -9,7 +9,7 @@ export function tipFor(game: GameState): string {
   const last = [...game.log].reverse().find((l) => l.offer);
   const lastEvent = game.log.at(-1);
   if (game.log.length === 0) {
-    return 'Start with a party close to you: the % match in the list. Tick their bottom lines (🔒), add a few of your own policies they can accept, and send. Each offer uses a day.';
+    return 'Start with a party close to you: the % match in the list. Tick their bottom lines (🔒), add a few of your own policies they can accept, and send. A small offer takes no time, a typical one uses a day.';
   }
   if (pendingPress(game).length > 0) {
     return 'A deal is signed. Choose how to present it: it moves your voters’ mood and how other parties see you.';

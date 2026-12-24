@@ -9,8 +9,12 @@ export interface CardData {
   /** Ease setting above 0, noted on the card. */
   ease?: number;
   partners: string[];
-  seats: number;
-  majority: number;
+  /** The confidence vote: for, against and abstaining. */
+  votes: number;
+  against: number;
+  abstaining: number;
+  /** Short of a majority, governing vote by vote. */
+  fragile: boolean;
   score: number;
   scenarioLabel: string;
 }
@@ -46,7 +50,7 @@ export function downloadResultCard(data: CardData): void {
   ctx.fillText(data.won ? 'Government formed' : 'No government formed', 64, 260);
   ctx.font = '32px system-ui, sans-serif';
   const line = data.won
-    ? `${player.name}${partners.length ? ` with ${partners.map((p) => p.name).join(', ')}` : ' alone'}: ${data.seats} seats (needed ${data.majority})`
+    ? `${player.name}${partners.length ? ` with ${partners.map((p) => p.name).join(', ')}` : ' alone'}: ${data.fragile ? `${data.votes} seats, short of a majority` : `${data.votes} votes to ${data.against}`}${data.abstaining ? `, ${data.abstaining} abstaining` : ''}`
     : data.lostToRival
       ? 'The rival bloc reached a majority first'
       : data.lostToCaucus

@@ -1,5 +1,5 @@
 import type { VarianceLevel } from '../engine/variance';
-import { isRulesVersion, type RulesVersion } from '../engine/rules';
+import { isRulesVersion, rulesFor, type RulesVersion } from '../engine/rules';
 import { decodeTurnout, encodeTurnout, isDefaultTurnout, type TurnoutSettings } from '../engine/turnout';
 import { PARTIES } from '../data/parties';
 import { clampEase } from '../engine/ease';
@@ -22,9 +22,11 @@ export interface Challenge {
   ease?: number;
   /** Set when this is today's daily challenge; never part of a link. */
   daily?: boolean;
+  /** Set when replaying one of your own games; never part of a link. */
+  replay?: boolean;
 }
 
-const VARIANCES = ['off', 'poll-error', 'election-night', 'special-votes'] as const;
+export const VARIANCES = ['off', 'poll-error', 'election-night', 'special-votes'] as const;
 
 /** Links shared before talks became three weeks long keep their ten days. */
 const LEGACY_DAYS = 10;
@@ -34,7 +36,7 @@ export function challengeHash(c: Challenge): string {
   if (c.playerId) params.set('p', c.playerId);
   if (c.days) params.set('d', String(c.days));
   if (c.rules && c.rules !== '1.1') params.set('r', c.rules);
-  if (c.rules === '1.2' && c.challenges) params.set('c', '1');
+  if (rulesFor(c.rules).caucusFloor && c.challenges) params.set('c', '1');
   if (c.turnout && !isDefaultTurnout(c.turnout)) params.set('w', encodeTurnout(c.turnout));
   if (c.ease) params.set('e', String(c.ease));
   return `#play?${params.toString()}`;
@@ -57,7 +59,7 @@ export function parseChallenge(hash: string): Challenge | null {
   const r = params.get('r');
   const rules: RulesVersion = isRulesVersion(r) ? r : '1.1';
   const turnout = decodeTurnout(params.get('w'), PARTIES.map((p) => p.id)) ?? null;
-  return { scenarioId, variance, seed, playerId: params.get('p') ?? undefined, days, rules, challenges: rules === '1.2' && params.get('c') === '1', turnout, ease: clampEase(params.get('e')) };
+  return { scenarioId, variance, seed, playerId: params.get('p') ?? undefined, days, rules, challenges: rulesFor(rules).caucusFloor && params.get('c') === '1', turnout, ease: clampEase(params.get('e')) };
 }
 
 /** Uses the phone's share sheet where there is one, otherwise copies the link. */

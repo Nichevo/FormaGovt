@@ -1,3 +1,4 @@
+import { colourOf } from './colours';
 import { useState } from 'react';
 import { PARTY_BY_ID } from '../data/parties';
 import { ISSUE_LABELS, type Issue, type Policy } from '../data/schema';
@@ -17,7 +18,7 @@ import {
 
 const W = 320;
 const H = 160;
-const PAD = { top: 12, right: 12, bottom: 22, left: 44 };
+const PAD = { top: 12, right: 12, bottom: 22, left: 52 };
 const plotW = W - PAD.left - PAD.right;
 const plotH = H - PAD.top - PAD.bottom;
 
@@ -159,7 +160,7 @@ function Groups({ title, kind, groups, onCard }: { title: string; kind: 'issue' 
         <details key={g.key}>
           <summary>
             <span>
-              {kind === 'party' && PARTY_BY_ID[g.key] && <span className="swatch" style={{ background: PARTY_BY_ID[g.key]!.colour }} />}
+              {kind === 'party' && PARTY_BY_ID[g.key] && <span className="swatch" style={{ background: colourOf(g.key) }} />}
               {groupLabel(kind, g.key)}
             </span>
             <span className={g.total < 0 ? 'bad' : ''}>{formatChange(g.total)}</span>
@@ -355,6 +356,12 @@ export function BudgetView({ budget, onCard, compact = false }: { budget: Budget
   return (
     <section className={compact ? 'budget-view' : 'panel budget-view'}>
       {!compact && <h2>Budget</h2>}
+      {budget.overlapping.length > 0 && (
+        <p className="muted small">
+          Counted once: {budget.overlapping.map((p) => `"${p.title}"`).join(', ')} overlap{budget.overlapping.length === 1 ? 's' : ''} with a
+          similar policy in the deal, so only the larger one is in the figures.
+        </p>
+      )}
       <div className="budget-stats">
         <div className="meter">
           <div className="meter-label">{BASELINE.year} balance</div>

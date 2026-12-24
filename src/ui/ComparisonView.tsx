@@ -1,3 +1,4 @@
+import { colourOf } from './colours';
 import { useState } from 'react';
 import { PARTIES, PARTY_BY_ID } from '../data/parties';
 import { ISSUES, ISSUE_LABELS, type Party, type Policy } from '../data/schema';
@@ -24,7 +25,7 @@ export function ComparisonView({ player, onCard }: { player: Party; onCard: (pol
               <tr>
                 <th>Group</th>
                 {columns.map((p) => (
-                  <th key={p.id} style={{ borderTopColor: p.colour }}>
+                  <th key={p.id} style={{ borderTopColor: colourOf(p.id) }}>
                     {p.shortName}
                   </th>
                 ))}
@@ -91,7 +92,7 @@ function Differences({ player, target, onCard }: { player: Party; target: Party;
       <ul>
         {items.map(({ policy, owner, judge }) => (
           <li key={policy.id}>
-            <span className="swatch" style={{ background: owner.colour }} />
+            <span className="swatch" style={{ background: colourOf(owner.id) }} />
             <button type="button" className="link" onClick={() => onCard(policy)}>
               {policy.title}
             </button>{' '}
