@@ -1,0 +1,152 @@
+{
+  "note": "Where a party has said publicly what it thinks of another party's policy, that is used instead of the game's left-to-right guess. -2 red line, -1 opposes, 0 can accept, 1 supports. A tax a party has ruled out is set to 'opposes', not 'red line', because pre-election rule-outs are a bias in the game, not a ban.",
+  "positions": [
+    {
+      "partyId": "national",
+      "policyId": "opp-paris",
+      "reaction": 1,
+      "note": "National says staying in the Paris Agreement is a bottom line.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "national",
+      "policyId": "nzf-paris-exit",
+      "reaction": -2,
+      "note": "National says staying in the Paris Agreement is a bottom line.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "national",
+      "policyId": "opp-bottom-trawling",
+      "reaction": 0,
+      "note": "National is reported as open to a ban, though it has warned against a full one.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "national",
+      "policyId": "opp-kiwisaver",
+      "reaction": 1,
+      "note": "National campaigned for compulsory KiwiSaver too.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "national",
+      "policyId": "opp-commerce-commission",
+      "reaction": 1,
+      "note": "National campaigned to break up Foodstuffs.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "nzfirst",
+      "policyId": "opp-commerce-commission",
+      "reaction": 1,
+      "note": "NZ First campaigned to break up Foodstuffs.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "nzfirst",
+      "policyId": "opp-kiwisaver",
+      "reaction": 1,
+      "note": "NZ First backs compulsory KiwiSaver.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "opportunity",
+      "policyId": "nat-kiwisaver-compulsory",
+      "reaction": 1,
+      "note": "Opportunity supports compulsory KiwiSaver.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "act",
+      "policyId": "nat-kiwisaver-compulsory",
+      "reaction": -1,
+      "note": "ACT opposes compulsory KiwiSaver.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "act",
+      "policyId": "opp-kiwisaver",
+      "reaction": -1,
+      "note": "ACT opposes compulsory KiwiSaver.",
+      "sourceUrl": "https://www.odt.co.nz/news/national/what-could-go-wrong-in-four-party-talks-b45hsnyb"
+    },
+    {
+      "partyId": "nzfirst",
+      "policyId": "act-super-age",
+      "reaction": -2,
+      "note": "Winston Peters calls keeping the age at 65 a \"top line\".",
+      "sourceUrl": "https://www.1news.co.nz/2026/05/13/peters-on-superannuation-its-not-a-bottom-line-its-a-top-line/"
+    },
+    {
+      "partyId": "nzfirst",
+      "policyId": "act-maori-seats",
+      "reaction": 1,
+      "note": "NZ First supports a binding referendum on the Māori seats.",
+      "sourceUrl": "https://www.1news.co.nz/2026/11/24/act-calls-for-maori-seats-to-go-as-mmp-overhang-fight-heats-up/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "grn-landlord-rules",
+      "reaction": -1,
+      "note": "Labour ruled out changing interest deductions for landlords.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/21/labour-rules-out-interest-deductibility-changes-for-landlords/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "grn-wealth-tax",
+      "reaction": -1,
+      "note": "Labour said before the election that it would not support this tax.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/17/nine-new-taxes-what-to-make-of-nationals-claims-about-labour/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "grn-inheritance-tax",
+      "reaction": -1,
+      "note": "Labour said before the election that it would not support this tax.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/17/nine-new-taxes-what-to-make-of-nationals-claims-about-labour/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "grn-top-rate",
+      "reaction": -1,
+      "note": "Labour said before the election that it would not support this tax.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/17/nine-new-taxes-what-to-make-of-nationals-claims-about-labour/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "tpm-wealth-tax",
+      "reaction": -1,
+      "note": "Labour said before the election that it would not support this tax.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/17/nine-new-taxes-what-to-make-of-nationals-claims-about-labour/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "tpm-stamp-duty",
+      "reaction": -1,
+      "note": "Labour said before the election that it would not support this tax.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/17/nine-new-taxes-what-to-make-of-nationals-claims-about-labour/"
+    },
+    {
+      "partyId": "labour",
+      "policyId": "opp-land-tax",
+      "reaction": -1,
+      "note": "Labour said before the election that it would not support this tax.",
+      "sourceUrl": "https://www.1news.co.nz/2026/09/17/nine-new-taxes-what-to-make-of-nationals-claims-about-labour/"
+    },
+    {
+      "partyId": "opportunity",
+      "policyId": "act-wind-up-tribunal",
+      "reaction": -2,
+      "note": "Opportunity has ruled out supporting an end to the Tribunal.",
+      "sourceUrl": "https://thespinoff.co.nz/atea/07-12-2026/what-maori-policy-will-be-on-the-table-in-coalition-negotiations"
+    },
+    {
+      "partyId": "opportunity",
+      "policyId": "act-maori-seats",
+      "reaction": -1,
+      "note": "Opportunity opposes scrapping the Māori seats.",
+      "sourceUrl": "https://thespinoff.co.nz/atea/07-12-2026/what-maori-policy-will-be-on-the-table-in-coalition-negotiations"
+    }
+  ]
+}

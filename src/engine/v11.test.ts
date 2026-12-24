@@ -58,16 +58,16 @@ describe('detailed budget', () => {
     // Starts in July 2027, so nothing in 2026/27.
     expect(yearlyImpact(policy('labour', 'lab-cgt'))[0]).toBe(0);
     // No start year: half a year in 2026/27.
-    expect(yearlyImpact(policy('labour', 'lab-gp-visits'))[0]).toBe(-175);
+    expect(yearlyImpact({ ...policy('labour', 'lab-gp-visits'), fiscalByYear: undefined, fiscalImpactNZDm: -350 })[0]).toBe(-175);
   });
 
   it('splits revenue from spending and groups by party and category', () => {
-    const b = budgetFor([policy('labour', 'lab-cgt'), policy('labour', 'lab-gp-visits'), policy('act', 'act-two-tax-rates')], PARTIES);
+    const b = budgetFor([policy('labour', 'lab-cgt'), policy('labour', 'lab-gp-visits'), policy('nzfirst', 'nzf-small-business-tax'), policy('national', 'nat-trade')], PARTIES);
     const year = b.years[KEY_YEAR_INDEX]!;
-    expect(year.revenue).toBe(560 - 2500);
-    expect(year.spending).toBe(-350);
+    expect(year.revenue).toBe(policy('labour', 'lab-cgt').fiscalImpactNZDm! + policy('nzfirst', 'nzf-small-business-tax').fiscalImpactNZDm!);
+    expect(year.spending).toBe(policy('labour', 'lab-gp-visits').fiscalImpactNZDm! + policy('national', 'nat-trade').fiscalImpactNZDm!);
     expect(year.baseline).toBe(BASELINE.balanceNZDm);
-    expect(b.byParty.map((g) => g.key).sort()).toEqual(['act', 'labour']);
+    expect(b.byParty.map((g) => g.key).sort()).toEqual(['labour', 'national', 'nzfirst']);
     expect(b.byIssue.find((g) => g.key === 'tax')!.lines).toHaveLength(2);
     expect(b.totalChange).toBe(b.years.reduce((s, y) => s + y.change, 0));
     // More borrowing pushes net debt up.
@@ -140,7 +140,7 @@ describe('bottom lines with give', () => {
     const soft = compromiseOf(cgt);
     expect(soft.isCompromise).toBe(true);
     expect(Math.abs(soft.stance)).toBeLessThan(Math.abs(cgt.stance));
-    expect(soft.fiscalImpactNZDm).toBe(Math.round(560 * 0.5));
+    expect(soft.fiscalImpactNZDm).toBe(Math.round(cgt.fiscalImpactNZDm! * 0.5));
     // Softened, it no longer crosses NZ First's position as hard.
     expect(reactionTo(party('nzfirst'), soft)).toBeGreaterThanOrEqual(reactionTo(party('nzfirst'), cgt));
   });
@@ -324,7 +324,7 @@ describe('natural sides', () => {
 describe('budget objections', () => {
   it('name the agreement items that would fix the budget', () => {
     const offer: Offer = { ...fullOffer('national'), playerPolicyIds: ['opp-citizens-income', 'opp-income-tax', 'opp-commerce-commission'] };
-    const ctx: NegotiationContext = { player: party('opportunity'), partner: party('national'), trust: 50, pressure: 0.5 };
+    const ctx: NegotiationContext = { player: party('opportunity'), partner: party('national'), trust: 20, pressure: 0.2 };
     ctx.budget = budgetFor(offerPolicies(offer, ctx.player, ctx.partner));
     const problem = budgetProblemFor(ctx.partner, ctx.budget)!;
     expect(problem).not.toBeNull();
@@ -332,7 +332,9 @@ describe('budget objections', () => {
     expect(plan.items.length).toBeGreaterThan(0);
     expect(plan.items.every((f) => offer.playerPolicyIds.includes(f.policy.id))).toBe(true);
     expect(fixLine(plan)).toContain(plan.items[0]!.policy.title);
-    const r = evaluateOffer(offer, ctx);
+    // A thin deal for National, so the borrowing is what it objects to.
+    const thin: Offer = { ...offer, partnerPolicyIds: offer.partnerPolicyIds.slice(0, 2), portfolios: [] };
+    const r = evaluateOffer(thin, ctx);
     expect(r.budget?.fix?.items.length).toBeGreaterThan(0);
   });
 });

@@ -1,5 +1,6 @@
 import { EASE_THRESHOLD_STEP } from './ease';
 import type { Party, Policy, Person } from '../data/schema';
+import { statedPosition } from '../data/positions';
 import { budgetFor, type Budget } from './budget';
 import type { Rules } from './rules';
 
@@ -26,9 +27,13 @@ export function ownerOf(parties: Party[], policyId: string): Party | undefined {
  * A party's reaction to another party's policy, derived from the gap between the
  * policy's stance and the party's own stance on that issue. A policy that clashes
  * hard with one of the party's bottom lines on the same issue is a red line.
+ * Where the party has stated its view, that is used instead (src/data/positions.json).
  */
 export function reactionTo(party: Party, policy: Policy): Reaction {
   if (party.policies.some((p) => p.id === policy.id)) return 2;
+  // What the party has said publicly beats the guess below. A scaled-back version is never a red line.
+  const said = statedPosition(party.id, policy.id)?.reaction;
+  if (said !== undefined) return policy.isCompromise && said === -2 ? -1 : said;
   const clashesWithBottomLine = party.policies.some(
     (own) =>
       own.isBottomLine &&

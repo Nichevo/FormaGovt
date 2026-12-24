@@ -121,7 +121,9 @@
       "stance": -2,
       "weight": 5,
       "isBottomLine": true,
-      "orPolicyIds": ["tpm-kai-credit"],
+      "orPolicyIds": [
+        "tpm-kai-credit"
+      ],
       "flex": "firm",
       "compromise": {
         "title": "First $15,000 tax-free, phased in",
@@ -133,8 +135,9 @@
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. The party says about 4.2 million people would gain around $4,000 a year on average. That would be about $17bn, but the game assumes some is clawed back through higher rates elsewhere, so it uses $13bn.",
-      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/",
-      "bottomLineBasis": "inferred"
+      "bottomLineBasis": "inferred",
+      "fiscalStart": "2027/28",
+      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
       "id": "tpm-wealth-tax",
@@ -149,6 +152,7 @@
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. The party says its whole package raises about $20bn. The game puts about $12bn of that on the wealth tax over $4m.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -164,6 +168,7 @@
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes 5 points more on company tax of about $20bn, less some profit shifting.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -180,6 +185,7 @@
       "fiscalBasis": "party",
       "fiscalNote": "Te Pāti Māori expects $2.1bn.",
       "fiscalSourceUrl": "https://thespinoff.co.nz/the-bulletin/27-08-2026/te-pati-maoris-tax-plan-30k-tax-free-a-new-stamp-duty-and-a-kai-credit",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -195,6 +201,7 @@
       "fiscalType": "revenue",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $1,000 each for around 3 million people.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -210,6 +217,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $150m a year of grants and infrastructure for housing on Māori land.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -240,6 +248,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $100m a year of grants for community-owned renewable energy.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -255,6 +264,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about $100m a year for development funds and procurement support.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://informedinvestor.co.nz/election-in-the-spotlight-key-party-policies/"
     },
     {
@@ -271,15 +281,15 @@
       "fiscalBasis": "party",
       "fiscalNote": "The party's $220m over four years for the Mātike Mai Fund.",
       "fiscalSourceUrl": "https://waateanews.com/?p=167371",
-      "sourceUrl": "https://waateanews.com/?p=167371",
       "flex": "firm",
       "bottomLineBasis": "declared",
-      "fiscalStart": "2026/27",
+      "fiscalStart": "2027/28",
       "compromise": {
         "title": "A Te Tiriti constitutional review",
         "summary": "Funds Māori-led constitutional talks and a review of Te Tiriti's place in law, without binding Tribunal findings.",
         "fiscalShare": 0.6
-      }
+      },
+      "sourceUrl": "https://waateanews.com/?p=167371"
     }
   ]
 }

@@ -136,10 +136,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.6,
-      "fiscalImpactNZDm": -800,
+      "fiscalImpactNZDm": -1000,
       "fiscalType": "revenue",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes a 20% rate for firms with profits under a threshold. Small firms pay about $3bn of company tax at 28%, so cutting the rate by 8 points costs roughly $800m.",
+      "fiscalBasis": "party",
+      "fiscalNote": "NZ First puts the first-year cost at about $1bn. It gives no start date, so the game starts it in 2027/28.",
+      "fiscalByYear": [
+        0,
+        -1000,
+        -1000,
+        -1000
+      ],
+      "fiscalSourceUrl": "https://nztax.tools/tax-insights/nz-first-2026-tax-policy-explained/",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -155,6 +162,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes about 60,000 births a year at $1,000 each.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -177,8 +185,8 @@
       "fiscalStart": "2028/29",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes that from 2029 a few percent of new claimants, permanent residents who are not citizens, do not qualify, which saves about $200m a year as it builds.",
-      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/",
-      "bottomLineBasis": "inferred"
+      "bottomLineBasis": "inferred",
+      "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
       "id": "nzf-kids-grant",
@@ -189,10 +197,17 @@
       "weight": 4,
       "isBottomLine": false,
       "voterSalience": 0.7,
-      "fiscalImpactNZDm": -300,
+      "fiscalImpactNZDm": -267,
       "fiscalType": "spending",
-      "fiscalBasis": "estimate",
-      "fiscalNote": "Game estimate, not a costing. Assumes about 60,000 children a year at $5,000 each.",
+      "fiscalBasis": "party",
+      "fiscalNote": "NZ First says about $400m by the third year. The game builds up to it evenly from 2027/28.",
+      "fiscalByYear": [
+        0,
+        -133,
+        -267,
+        -400
+      ],
+      "fiscalSourceUrl": "https://nztax.tools/tax-insights/nz-first-2026-tax-policy-explained/",
       "sourceUrl": "https://nztimes.nz/nz-party-policies-2026/"
     },
     {
@@ -214,8 +229,8 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Settings change; little direct cost.",
-      "sourceUrl": "https://www.newcastleherald.com.au/story/9367059/now-or-never-nz-first-pushes-culture-war-policies/",
-      "bottomLineBasis": "inferred"
+      "bottomLineBasis": "inferred",
+      "sourceUrl": "https://www.newcastleherald.com.au/story/9367059/now-or-never-nz-first-pushes-culture-war-policies/"
     },
     {
       "id": "nzf-paris-exit",
@@ -260,6 +275,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. Assumes a regional fund of about $300m a year, about the size of past regional development funds.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://www.newcastleherald.com.au/story/9367059/now-or-never-nz-first-pushes-culture-war-policies/"
     },
     {
@@ -291,6 +307,7 @@
       "fiscalBasis": "party",
       "fiscalNote": "The party's costed items total about $235m, spread over four years here.",
       "fiscalSourceUrl": "https://www.1news.co.nz/2026/10/27/nz-first-would-keep-te-huia-form-city-rail-firms-upgrade-kaimai/",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://www.1news.co.nz/2026/10/27/nz-first-would-keep-te-huia-form-city-rail-firms-upgrade-kaimai/"
     },
     {
@@ -306,6 +323,7 @@
       "fiscalType": "spending",
       "fiscalBasis": "estimate",
       "fiscalNote": "Game estimate, not a costing. The $1bn survey cost spread over four years.",
+      "fiscalStart": "2027/28",
       "sourceUrl": "https://www.nzherald.co.nz/nz/politics/election-2026-nz-first-leader-winston-peters-to-unveil-new-policy-at-campaign-launch-to-conclude-convention/ZA3PMUUM7JDOTPOWJCM62BE7XU/"
     }
   ]

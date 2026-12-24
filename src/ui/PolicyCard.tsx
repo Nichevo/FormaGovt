@@ -1,6 +1,7 @@
 import { colourOf } from './colours';
 import { useEffect, useRef } from 'react';
-import { PARTIES } from '../data/parties';
+import { PARTIES, PARTY_BY_ID } from '../data/parties';
+import { POSITIONS } from '../data/positions';
 import { ISSUE_LABELS, type Policy } from '../data/schema';
 import { formatChange, YEARS, yearlyImpact } from '../engine/budget';
 import { ownerOf } from '../engine/negotiation';
@@ -25,6 +26,7 @@ export function PolicyCard({ policy, onClose }: { policy: Policy; onClose: () =>
     if (dialog && !dialog.open) dialog.showModal?.();
   }, []);
   const owner = ownerOf(PARTIES, policy.id);
+  const said = POSITIONS.filter((s) => s.policyId === policy.id);
   return (
     <dialog ref={ref} className="policy-card" onClose={onClose} onCancel={onClose}>
       <div className="policy-card-head" style={{ borderTopColor: owner && colourOf(owner.id) }}>
@@ -72,6 +74,21 @@ export function PolicyCard({ policy, onClose }: { policy: Policy; onClose: () =>
         )}
         <dt>Where it sits</dt>
         <dd>{stanceLabel(policy.stance)} (game rating)</dd>
+        {said.length > 0 && (
+          <>
+            <dt>What other parties have said</dt>
+            <dd>
+              {said.map((s) => (
+                <div key={s.partyId}>
+                  {s.note}{' '}
+                  <a href={s.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Source for ${PARTY_BY_ID[s.partyId]!.name}'s view`}>
+                    Source
+                  </a>
+                </div>
+              ))}
+            </dd>
+          </>
+        )}
         <dt>Budget, 2028/29</dt>
         <dd>
           {policy.fiscalImpactNZDm === null ? 'Not costed' : `${formatChange(policy.fiscalImpactNZDm)} a year`}

@@ -41,6 +41,10 @@ export function About({ onClose }: { onClose: () => void }) {
       <h3>What changed in each version</h3>
       <ul>
         <li>
+          <strong>v1.4:</strong> costings from the parties' October fiscal plans, reactions based on what parties have said
+          publicly, softer versions of the pre-election rule-outs, and two ACT policies from the talks.
+        </li>
+        <li>
           <strong>v1.3:</strong> your game is saved as you play and can be resumed. Fairer rules: a signed deal is needed to
           govern short of a majority, a government cannot promise opposites, support partners vote against what they cannot
           accept instead of walking out, and parties you fall out with can join the rival. Also "How they vote" by age and sex.
@@ -125,7 +129,8 @@ export function About({ onClose }: { onClose: () => void }) {
               </a>
             </span>
           ))}
-          . Bottom lines, priorities and positions are set by the game from party messaging.
+          . Bottom lines and priorities are set by the game from party messaging. Where a party has
+          said what it thinks of another party's policy, the policy card links to it; other reactions are the game's estimate.
         </li>
       </ul>
       <button type="button" className="primary" onClick={onClose}>

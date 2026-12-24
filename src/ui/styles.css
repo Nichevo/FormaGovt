@@ -175,9 +175,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .policy-card::backdrop { background: rgba(0, 0, 0, 0.5); }
 .policy-card-head { border-top: 4px solid; padding-top: 8px; }
 .policy-card h2 { margin: 4px 0 8px; font-size: 1.15rem; }
-.policy-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; font-size: 0.9rem; }
+.policy-card dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 12px; font-size: 0.9rem; overflow-wrap: break-word; }
 .policy-card dt { color: var(--muted); }
 .policy-card dd { margin: 0; }
+@media (max-width: 420px) { .policy-card dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .policy-card dd { margin-bottom: 8px; } }
 .press-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .press-options button { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .breakdown { border-collapse: collapse; margin-bottom: 8px; }

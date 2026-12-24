@@ -1,6 +1,7 @@
 {
   "note": "How policies from different parties fit together, set by the game. Opposites cannot both be in one government's programme. Overlaps are versions of the same idea: a government can agree to both, but the budget counts the larger one only.",
   "opposites": [
+    ["nat-investment-boost", "lab-business-writeoff"],
     ["nat-no-new-taxes", "lab-cgt"],
     ["nat-no-new-taxes", "grn-wealth-tax"],
     ["nat-no-new-taxes", "grn-inheritance-tax"],

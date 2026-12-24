@@ -22,6 +22,7 @@ The game starts from the official 2026 result. Pick any party, then spend three 
 | v1.1 | Budget tab (four years, revenue vs spending, by category and party), 21-day talks with a short option, bloc progress and news, fair cabinet share, budget-minded parties, flexible bottom lines, reopening deals, unsettled partners, leverage and hold-out, rival sign-off, "Why they signed" |
 | v1.2 | Rules versions, parties guarding their own voters, small parties softening, lesser commitments, agree to disagree, abstention, leadership challenges, "Who votes?", real 2026 results, Ease setting |
 | v1.3 | Party vote by age and sex, saved games, v1.3 rules (no win without a deal, no opposite promises, support partners do not walk) |
+| v1.4 | Costings from the October fiscal plans, sourced party positions, rule-outs as a soft bias, two new ACT policies |
 
 ## Rules versions
 
@@ -57,6 +58,7 @@ npm run build   # production build into dist/
 - `src/data/parties/*.json`: one file per party, with policies (weights, bottom lines and sources), key people, sign-off process and relationships. Edit these to update the game; the schema in `src/data/schema.ts` checks them on start-up and in tests.
 - `src/data/results-2026.json`: the real 2026 result, election night and official.
 - `src/data/actual-2026.json`: the government that was formed, to fill in once it is announced.
+- `src/data/positions.json`: what a party has said publicly about another party's policy, with its source. It replaces the game's own estimate of the reaction.
 - `src/data/policy-links.json`: policies that contradict each other, and versions of the same idea that are budgeted once.
 - `src/data/polls.json`: recent polls used for the poll-average scenario.
 - `src/data/baseline-2026.json`: Treasury's PREFU 2026 operating balance and net debt for 2026/27 to 2029/30, the starting point for the budget tab.
